@@ -1,0 +1,37 @@
+[
+  {
+    "id": "rahaf",
+    "name": "رهف النخيب",
+    "initials": "ر",
+    "role": "شريكة مؤسسة، علاقات الطلاب والسوق السعودي",
+    "country": "السعودية",
+    "whatsapp": "+966547922360",
+    "pickerNote": "تبدأ معك وتفهم وش تحتاج",
+    "order": 1,
+    "links": []
+  },
+  {
+    "id": "nada",
+    "name": "ندى",
+    "initials": "ن",
+    "role": "متابعة المشاريع والمواعيد",
+    "whatsapp": "+966505789213",
+    "pickerNote": "تتابع مراحل مشروعك ومواعيدها",
+    "order": 2,
+    "links": []
+  },
+  {
+    "id": "ahmad",
+    "name": "أحمد الحريري",
+    "initials": "أ",
+    "role": "المؤسس والمهندس الرئيسي",
+    "whatsapp": "+963954872922",
+    "pickerNote": "للأسئلة التقنية والكود",
+    "order": 3,
+    "links": [
+      { "label": "GitHub", "href": "https://github.com/0Ahmad0" },
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/in/ahmadhariri" },
+      { "label": "الموقع الشخصي", "href": "https://ahmadalhariri.dev" }
+    ]
+  }
+]

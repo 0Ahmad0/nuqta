@@ -1,0 +1,102 @@
+---
+import { url } from '../lib/url';
+import naskhAr from '../assets/fonts/naskh-500-ar.woff2?url';
+import plexAr from '../assets/fonts/plex-400-ar.woff2?url';
+import '../styles/site.css';
+import { getCollection } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import WhatsAppPicker from '../components/WhatsAppPicker.astro';
+import { waLink, greeting } from '../lib/whatsapp';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const ahmad = team.find((m) => m.id === 'ahmad');
+const home = Astro.url.pathname === '/';
+const at = (hash: string) => (home ? hash : `/${hash}`);
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="ar-SA" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f3f6f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#151c26" media="(prefers-color-scheme: dark)" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:locale" content="ar_SA" />
+  <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+  <link rel="preload" href={naskhAr} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={plexAr} as="font" type="font/woff2" crossorigin />
+  <script is:inline>
+    // Set the theme before first paint, so there is no flash.
+    const t = localStorage.getItem('theme');
+    if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+    document.documentElement.classList.add('js');
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">تخطّ للمحتوى</a>
+  <header class="mast proof">
+    <div class="container mast__row">
+      <a class="brand" href="/" aria-label="نُقطة، الصفحة الرئيسية"><span class="brand__dot" aria-hidden="true"></span><span>نُقطة</span></a>
+      <nav class="mast__nav" aria-label="الأقسام">
+        <a href={at('#services')}>الخدمات</a>
+        <a href={at('#process')}>المواعيد</a>
+        <a href={at('#work')}>الأعمال</a>
+        <a href={at('#voices')}>الآراء</a>
+        <a href={at('#team')}>من نحن</a>
+      </nav>
+      <div class="mast__tools">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="بدّل بين الفاتح والداكن">
+          <span class="theme-toggle__sun"><Icon name="sun" /></span><span class="theme-toggle__moon"><Icon name="moon" /></span>
+        </button>
+        <WhatsAppPicker id="nav" label="واتساب" />
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="foot proof">
+    <div class="container foot__grid">
+      <div class="foot__brand">
+        <p class="foot__mark" aria-hidden="true"><span class="brand__dot"></span>نُقطة</p>
+        <p class="foot__line">إرشاد وتنفيذ موثّق لمشاريع طلاب التقنية في السعودية والخليج.</p>
+      </div>
+      <div>
+        <h2 class="foot__head">واتساب</h2>
+        <ul class="foot__list" role="list">
+          {team.map((m) => (
+            <li><a href={waLink(m.data.whatsapp, greeting())} target="_blank" rel="noopener">{m.data.name}</a></li>
+          ))}
+        </ul>
+      </div>
+      {ahmad && (
+        <div>
+          <h2 class="foot__head">أعمال أحمد</h2>
+          <ul class="foot__list" role="list">
+            {ahmad.data.links.map((l) => <li><a href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a></li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+    <div class="container foot__base">
+      <p>© <span class="num">{year}</span> نُقطة</p>
+      <p>صور الأعمال من <a href="https://ahmadalhariri.dev" target="_blank" rel="noopener"><bdi>ahmadalhariri.dev</bdi></a></p>
+    </div>
+  </footer>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+  <script>
+    import '../scripts/cursor';
+    import '../scripts/theme';
+  </script>
+</body>
+</html>

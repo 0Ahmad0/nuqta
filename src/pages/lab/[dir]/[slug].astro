@@ -1,0 +1,214 @@
+---
+// Project detail for each /lab direction: one structure, four skins (A dark, B playful, C glass, D dots).
+import '@fontsource-variable/alexandria';
+import '@fontsource-variable/reem-kufi';
+import '@fontsource/almarai/400.css';
+import '@fontsource/almarai/700.css';
+import '@fontsource-variable/readex-pro';
+import '@fontsource-variable/handjet/full.css';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Lab from '../../../layouts/Lab.astro';
+import { waLink, greeting } from '../../../lib/whatsapp';
+import { url } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return ['a', 'b', 'c', 'd'].flatMap((dir) => projects.map((project, i) => ({
+    params: { dir, slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  })));
+}
+
+const { dir } = Astro.params;
+const { project, next } = Astro.props as { project: CollectionEntry<'projects'>; next: CollectionEntry<'projects'> };
+const { title, summary, body, features, tech, cover, links, category } = project.data;
+const lead = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order)[0].data;
+const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
+const names = { a: 'سينمائي', b: 'مرح', c: 'زجاج', d: 'نقاط' } as Record<string, string>;
+---
+<Lab title={`${title} | ${dir.toUpperCase()} ${names[dir]}`}>
+  <div class={`pd pd--${dir}`}>
+    {dir === 'a' && <div class="pd__orb" aria-hidden="true"></div>}
+    {dir === 'c' && <div class="pd__mesh" aria-hidden="true"><i></i><i></i><i></i></div>}
+
+    <header class="pd__top">
+      <a class="pd__back" href={url(`/lab/${dir}#work`)}>كل الأعمال</a>
+      <a class="pd__logo" href={url(`/lab/${dir}`)}>نقطة<i></i></a>
+    </header>
+
+    <main>
+      <section class="pd__head">
+        <span class="pd__kind" data-in>{kind[category]}</span>
+        <h1 class="pd__title" data-split>{title}</h1>
+        <p class="pd__sum" data-in>{summary}</p>
+        <ul class="pd__tech" data-in>{tech.map((t) => <li><bdi>{t}</bdi></li>)}</ul>
+      </section>
+
+      <figure class="pd__shot">
+        <div class="pd__frame"><img src={cover.src} alt={cover.alt} fetchpriority="high" /></div>
+      </figure>
+
+      <section class="pd__body">
+        <div class="pd__story">
+          <h2>عن المشروع</h2>
+          {body.map((p) => <p data-line>{p}</p>)}
+        </div>
+        <aside class="pd__side">
+          {features.length > 0 && (
+            <>
+              <h2>أبرز ما فيه</h2>
+              <ol class="pd__feat">{features.map((f) => <li data-feat>{f}</li>)}</ol>
+            </>
+          )}
+          {links.length > 0 && (
+            <div class="pd__links">
+              {links.map((l) => <a href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}
+            </div>
+          )}
+        </aside>
+      </section>
+
+      <section class="pd__cta">
+        <p>تبغى مشروعك يطلع بنفس الدقة؟</p>
+        <a class="pd__btn" href={waLink(lead.whatsapp, greeting())}>كلّمنا على واتساب</a>
+      </section>
+
+      <a class="pd__next" href={url(`/lab/${dir}/${next.id}`)}>
+        <span>المشروع الجاي</span>
+        <strong>{next.data.title}</strong>
+        <img src={next.data.cover.src} alt="" loading="lazy" />
+      </a>
+    </main>
+  </div>
+</Lab>
+
+<script>
+  import { gsap, mm, motionOK, smoothScroll, revealWords, magnetic, ScrollTrigger } from '../../../scripts/lab/motion';
+
+  smoothScroll();
+  magnetic('.pd__btn', 0.3);
+  const root = document.querySelector<HTMLElement>('.pd')!;
+  const dir = [...root.classList].find((c) => c.startsWith('pd--'))!.slice(4);
+
+  revealWords('.pd__title', dir === 'b'
+    ? { delay: 0.2, vars: { yPercent: 0, scale: 0, rotation: 12, ease: 'back.out(2)' } }
+    : dir === 'c' ? { delay: 0.2, vars: { fontWeight: 160, filter: 'blur(8px)' } } : { delay: 0.2 });
+
+  mm.add(motionOK, () => {
+    gsap.from('[data-in]', { y: 24, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.5 });
+
+    // The screenshot opens from a slit to its frame, then drifts slower than the page.
+    gsap.fromTo('.pd__frame', { clipPath: 'inset(18% 12% 18% 12% round 28px)' },
+      { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.pd__shot', start: 'top 90%', end: 'top 20%', scrub: 1 } });
+    gsap.fromTo('.pd__frame img', { yPercent: -8, scale: 1.18 }, { yPercent: 8, scale: 1.18, ease: 'none',
+      scrollTrigger: { trigger: '.pd__shot', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+    gsap.from('[data-line]', { y: 30, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.12, scrollTrigger: { trigger: '.pd__story', start: 'top 80%' } });
+    gsap.from('[data-feat]', { x: -30, opacity: 0, duration: 0.8, ease: dir === 'b' ? 'back.out(2)' : 'expo.out', stagger: 0.07,
+      scrollTrigger: { trigger: '.pd__feat', start: 'top 85%' } });
+
+    if (dir === 'a') {
+      const orb = document.querySelector<HTMLElement>('.pd__orb')!;
+      const ox = gsap.quickTo(orb, 'x', { duration: 2, ease: 'power3' }), oy = gsap.quickTo(orb, 'y', { duration: 2, ease: 'power3' });
+      const f = (e: PointerEvent) => { ox((e.clientX - innerWidth / 2) * 0.3); oy((e.clientY - innerHeight / 2) * 0.3); };
+      addEventListener('pointermove', f);
+      return () => removeEventListener('pointermove', f);
+    }
+    if (dir === 'c') gsap.utils.toArray<HTMLElement>('.pd__mesh i').forEach((b, i) => gsap.to(b, {
+      x: () => gsap.utils.random(-160, 160), y: () => gsap.utils.random(-120, 120), duration: 9 + i * 2, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatRefresh: true }));
+    if (dir === 'd') gsap.fromTo('.pd__title', { '--elsh': 16 }, { '--elsh': 2, duration: 1.8, ease: 'expo.out', delay: 0.2 });
+  });
+
+  addEventListener('load', () => ScrollTrigger.refresh());
+</script>
+
+<style is:global>
+  @property --elsh { syntax: '<number>'; inherits: true; initial-value: 2; }
+  .pd { --pad: clamp(18px, 5vw, 72px); --max: 1240px; position: relative; isolation: isolate; overflow: clip; min-height: 100vh;
+    background: var(--bg); color: var(--ink); font: var(--body-w, 300) 17px/1.85 var(--body); }
+  .pd--a { --bg: #0a0a0b; --ink: #f3f0ea; --mute: #8b877f; --acc: #ff5a1f; --on-acc: #120802; --line: rgb(255 255 255 / 0.1); --panel: #141414;
+    --display: 'Alexandria Variable', sans-serif; --body: 'Alexandria Variable', sans-serif; --dw: 800; --r: 18px; }
+  .pd--b { --bg: #fff1de; --ink: #17130e; --mute: #5c5348; --acc: #ff5a1f; --on-acc: #fffaf2; --line: #17130e; --panel: #fffaf2;
+    --display: 'Reem Kufi Variable', sans-serif; --body: 'Almarai', sans-serif; --body-w: 400; --dw: 700; --r: 26px; }
+  .pd--c { --bg: #f6f3ee; --ink: #141210; --mute: #6c665e; --acc: #ff5a1f; --on-acc: #fff; --line: rgb(20 18 16 / 0.1); --panel: rgb(255 255 255 / 0.55);
+    --display: 'Readex Pro Variable', sans-serif; --body: 'Readex Pro Variable', sans-serif; --dw: 700; --r: 28px; }
+  .pd--d { --bg: #07080a; --ink: #e9e5dc; --mute: #7c7a74; --acc: #ff5a1f; --on-acc: #0b0603; --line: #1b1d22; --panel: #0e1014;
+    --display: 'Handjet Variable', monospace; --body: 'Alexandria Variable', sans-serif; --dw: 700; --r: 0px;
+    background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px); background-size: 22px 22px; }
+  .pd a { color: inherit; text-decoration: none; }
+  .pd :focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; }
+  .pd h1, .pd h2 { margin: 0; letter-spacing: 0; }
+  .pd main > * { max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
+
+  .pd__orb { position: absolute; z-index: -1; top: -20vh; inset-inline-start: 40%; width: 70vw; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgb(255 90 31 / 0.45), rgb(255 90 31 / 0.08) 45%, transparent 68%); filter: blur(30px); }
+  .pd__mesh { position: fixed; inset: 0; z-index: -1; filter: blur(70px); opacity: 0.7; pointer-events: none; }
+  .pd__mesh i { position: absolute; width: 44vmax; aspect-ratio: 1; border-radius: 50%; }
+  .pd__mesh i:nth-child(1) { background: #ff8a4c; top: -18vmax; inset-inline-start: -10vmax; }
+  .pd__mesh i:nth-child(2) { background: #ffc48a; top: 12vmax; inset-inline-end: -16vmax; }
+  .pd__mesh i:nth-child(3) { background: #ff9eb1; bottom: -22vmax; inset-inline-start: 24vmax; }
+
+  .pd__top { position: fixed; inset-inline: 0; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--pad); }
+  .pd__back { font-size: 15px; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(10px); transition: border-color 0.3s, color 0.3s; }
+  .pd__back::before { content: '→'; margin-inline-end: 8px; display: inline-block; transition: translate 0.3s; }
+  .pd__back:hover { color: var(--acc); border-color: var(--acc); }
+  .pd__back:hover::before { translate: 4px 0; }
+  .pd__logo { font: var(--dw) 26px/1 var(--display); }
+  .pd__logo i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); margin-inline-start: 3px; }
+
+  .pd__head { padding-top: clamp(130px, 22vh, 220px) !important; padding-bottom: clamp(40px, 7vh, 80px) !important; display: grid; gap: 18px; justify-items: start; }
+  .pd__kind { color: var(--acc); font-size: 15px; font-weight: 600; }
+  .pd__title { font: var(--dw) clamp(2.6rem, 7.5vw, 7rem)/1.15 var(--display); max-width: 16ch; overflow-wrap: break-word; min-width: 0; }
+  .pd--d .pd__title { font-variation-settings: 'ELSH' var(--elsh); line-height: 1.05; }
+  .pd__sum { font-size: clamp(1.15rem, 1.7vw, 1.5rem); color: var(--mute); max-width: 40ch; margin: 0; }
+  .pd__tech { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pd__tech li { font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); direction: ltr; }
+
+  .pd__shot { margin: 0 auto !important; max-width: none !important; padding-inline: var(--pad); }
+  .pd__frame { max-width: 1400px; margin-inline: auto; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r); background: var(--panel); will-change: clip-path; }
+  .pd__frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .pd__body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 110px); padding-block: clamp(80px, 14vh, 160px) !important; }
+  @media (max-width: 820px) { .pd__body { grid-template-columns: minmax(0, 1fr); } }
+  .pd__body h2 { font: var(--dw) clamp(1.6rem, 2.6vw, 2.4rem)/1.3 var(--display); margin-bottom: 0.8em; }
+  .pd__story p { font-size: clamp(1.1rem, 1.4vw, 1.3rem); line-height: 1.95; margin: 0 0 1.2em; max-width: 52ch; }
+  .pd__feat { list-style: none; margin: 0; padding: 0; counter-reset: f; }
+  .pd__feat li { counter-increment: f; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .pd__feat li::before { content: counter(f, arabic-indic); color: var(--acc); font: var(--dw) 1.3rem/1.4 var(--display); }
+  .pd__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .pd__links a { padding: 12px 22px; border-radius: 999px; border: 1px solid var(--ink); font-weight: 500; transition: background-color 0.3s, color 0.3s; }
+  .pd__links a:hover { background: var(--ink); color: var(--bg); }
+
+  .pd__cta { display: grid; justify-items: center; text-align: center; gap: 22px; padding-block: clamp(70px, 12vh, 130px) !important; border-top: 1px solid var(--line); }
+  .pd__cta p { font: var(--dw) clamp(1.8rem, 4vw, 3.4rem)/1.35 var(--display); margin: 0; max-width: 18ch; }
+  .pd__btn { background: var(--acc); color: var(--on-acc); padding: 18px 34px; border-radius: 999px; font-weight: 600; transition: box-shadow 0.3s; }
+  .pd__btn:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 30%, transparent); }
+
+  .pd__next { position: relative; display: grid; gap: 6px; padding-block: clamp(60px, 12vh, 120px) clamp(110px, 16vh, 160px) !important; border-top: 1px solid var(--line); overflow: hidden; }
+  .pd__next span { color: var(--mute); font-size: 15px; }
+  .pd__next strong { font: var(--dw) clamp(2rem, 6vw, 5.4rem)/1.2 var(--display); transition: color 0.4s; position: relative; z-index: 1; }
+  .pd__next:hover strong { color: var(--acc); }
+  .pd__next img { position: absolute; inset-inline-end: var(--pad); top: 50%; width: clamp(180px, 24vw, 340px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r);
+    opacity: 0; transform: translateY(-40%) rotate(-6deg) scale(0.9); transition: opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); pointer-events: none; }
+  .pd__next:hover img { opacity: 1; transform: translateY(-50%) rotate(-3deg) scale(1); }
+
+  /* B: chunky outlines and offset shadows. */
+  .pd--b .pd__frame, .pd--b .pd__next img { border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .pd--b .pd__tech li { border: 2.5px solid var(--ink); background: var(--panel); font-weight: 700; }
+  .pd--b .pd__tech li:nth-child(4n+1) { background: #c6f45a; } .pd--b .pd__tech li:nth-child(4n+2) { background: #ff9ccb; }
+  .pd--b .pd__tech li:nth-child(4n+3) { background: #8fd3ff; }
+  .pd--b .pd__btn, .pd--b .pd__links a, .pd--b .pd__back { border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font-weight: 700; transition: box-shadow 0.2s, translate 0.2s; }
+  .pd--b .pd__btn:hover, .pd--b .pd__links a:hover { box-shadow: 1px 1px 0 var(--ink); translate: 3px 3px; background: var(--acc); color: var(--on-acc); }
+  .pd--b .pd__feat li { border-bottom: 2px dashed var(--ink); }
+  /* C: glass panels. */
+  .pd--c .pd__story, .pd--c .pd__side { background: var(--panel); backdrop-filter: blur(22px) saturate(1.4); border: 1px solid rgb(255 255 255 / 0.85); border-radius: var(--r); padding: clamp(24px, 3vw, 40px); }
+  .pd--c .pd__tech li { background: rgb(255 255 255 / 0.55); border-color: rgb(255 255 255 / 0.9); }
+  .pd--c .pd__btn { background: var(--ink); color: #fff; } .pd--c .pd__btn:hover { background: linear-gradient(100deg, #ff3d00, var(--acc), #ff9a5c); }
+  .pd--c .pd__frame { box-shadow: 0 40px 80px -30px rgb(80 40 10 / 0.4); }
+  /* D: hard edges, dot type, grayscale until hover. */
+  .pd--d .pd__tech li, .pd--d .pd__links a, .pd--d .pd__btn, .pd--d .pd__back { border-radius: 0; }
+  .pd--d .pd__tech li { font: 500 18px/1 var(--display); color: var(--acc); }
+  .pd--d .pd__frame img { filter: grayscale(1) contrast(1.1); transition: filter 0.8s; }
+  .pd--d .pd__frame:hover img { filter: none; }
+  .pd--d .pd__body h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
+</style>

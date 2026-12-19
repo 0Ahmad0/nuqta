@@ -1,0 +1,50 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import Icon from '../../components/Icon.astro';
+import WhatsAppPicker from '../../components/WhatsAppPicker.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: CollectionEntry<'projects'> };
+const { title, summary, body, features, tech, cover, links, category } = project.data;
+const categories = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
+---
+<Base title={`${title} | أعمال نُقطة`} description={summary}>
+  <article class="container case">
+    <a class="link" href={url('/#work')}><Icon name="arrow" />كل الأعمال</a>
+    <header class="case__head">
+      <h1 style={`--vt: t-${project.id}`}>{title}</h1>
+      <div class="case__meta">
+        <p class="lead">{summary}</p>
+        <dl>
+          <dt>النوع</dt><dd>{categories[category]}</dd>
+          <dt>التقنيات</dt><dd><bdi dir="ltr">{tech.join(', ')}</bdi></dd>
+        </dl>
+      </div>
+    </header>
+    <figure class="case__shot crop">
+      <img src={cover.src} alt={cover.alt} width="960" height="720" fetchpriority="high" decoding="async" />
+      <figcaption>{cover.alt}</figcaption>
+    </figure>
+    <div class="case__body">
+      <div>{body.map((para) => <p>{para}</p>)}</div>
+      <div>
+        {features.length > 0 && <ul>{features.map((f) => <li>{f}</li>)}</ul>}
+        {links.length > 0 && (
+          <div class="actions">
+            {links.map((l) => <a class="link" href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi><Icon name="external" size={16} /></a>)}
+          </div>
+        )}
+      </div>
+    </div>
+    <div class="case__next">
+      <p>تبغى مشروعك يطلع بنفس الدقة؟</p>
+      <WhatsAppPicker id={`case-${project.id}`} label="كلّمنا على واتساب" topic={`مشروع مثل ${title}`} variant="primary" />
+    </div>
+  </article>
+</Base>

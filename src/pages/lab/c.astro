@@ -1,0 +1,279 @@
+---
+// Direction C: light luxury. Drifting warm mesh, glass, weight-morphing type, bento, a project that opens to full screen.
+import '@fontsource-variable/readex-pro';
+import { getCollection } from 'astro:content';
+import Lab from '../../layouts/Lab.astro';
+import { waLink, greeting } from '../../lib/whatsapp';
+import { url } from '../../lib/url';
+
+const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
+const services = (await getCollection('services')).sort(byOrder);
+const projects = (await getCollection('projects')).sort(byOrder);
+const [hero, ...rest] = projects;
+const voices = (await getCollection('testimonials')).sort(byOrder);
+const lead = (await getCollection('team')).sort(byOrder)[0].data;
+const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
+const fan = projects.slice(1, 4);
+---
+<Lab title="C زجاج | نُقطة">
+  <div class="dc">
+    <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <header class="nav">
+      <a class="logo" href="#top">نقطة<i></i></a>
+      <nav><a href="#services">الخدمات</a><a href="#work">الأعمال</a><a href="#voices">الآراء</a></nav>
+      <a class="nav__cta" href={waLink(lead.whatsapp, greeting())}>تواصل</a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <h1 data-split>مشروعك، <span class="grad">بالنقطة.</span></h1>
+        <p data-fade>نخطط معك، نراجع، ونبني مشروعك الجامعي موثّقًا وبموعد مكتوب.</p>
+        <div class="hero__cta" data-fade>
+          <a class="btn mag" href={waLink(lead.whatsapp, greeting())}><span>كلّمنا على واتساب</span></a>
+          <a class="btn btn--glass" href="#work">شوف الأعمال</a>
+        </div>
+        <div class="fan" aria-hidden="true">
+          {fan.map((p, i) => (
+            <figure class="fan__card" style={`--i: ${i - 1}`}><img src={p.data.cover.src} alt="" /></figure>
+          ))}
+        </div>
+      </section>
+
+      <section class="bento" id="services">
+        <h2 data-split>كل اللي يحتاجه مشروعك، في مكان واحد.</h2>
+        <div class="bento__grid">
+          {services.map((s, i) => (
+            <a class={`glass tile tile--${i}`} href={waLink(lead.whatsapp, greeting(s.data.title))}>
+              <span class="tile__k">{s.data.title}</span>
+              <p>{s.data.summary}</p>
+              <span class="tile__o">{s.data.outcome}</span>
+              {i === 0 && <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" /><circle class="ring__v" cx="60" cy="60" r="52" /></svg>}
+              {i === 2 && <ol class="ticks" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>}
+            </a>
+          ))}
+          <div class="glass tile tile--stat">
+            <span class="big">+<span data-count data-to="20">٢٠</span></span>
+            <span>مشروع منجز، و+١٥ عميل خلال ٤ سنوات.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="zoom" id="work">
+        <div class="zoom__pin">
+          <figure class="zoom__media"><img src={hero.data.cover.src} alt={hero.data.cover.alt} /></figure>
+          <div class="zoom__cap">
+            <span>{kind[hero.data.category]}</span>
+            <h2>{hero.data.title}</h2>
+            <p>{hero.data.summary}</p>
+            <a class="btn btn--glass" href={url(`/lab/c/${hero.id}`)}>تفاصيل المشروع</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid">
+        {rest.map((p) => (
+          <a class="glass proj" href={url(`/lab/c/${p.id}`)}>
+            <figure><img src={p.data.cover.src} alt={p.data.cover.alt} loading="lazy" /></figure>
+            <span class="proj__k">{kind[p.data.category]}</span>
+            <h3>{p.data.title}</h3>
+          </a>
+        ))}
+      </section>
+
+      <section class="voices" id="voices">
+        <h2 data-split>من عملاء أحمد.</h2>
+        <div class="cols">
+          {[0, 1].map((c) => (
+            <div class="col" data-dir={c}>
+              {[0, 1].map(() => voices.filter((_, i) => i % 2 === c).map((v) => (
+                <figure class="glass vq"><blockquote>{v.data.quote}</blockquote><figcaption><b>{v.data.author}</b> {v.data.role}</figcaption></figure>
+              )))}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="close">
+        <div class="close__card">
+          <h2 data-split>جاهز تبدأ؟</h2>
+          <p>قل لنا وين وصلت، ونرد عليك بالخطوة الجاية.</p>
+          <a class="btn mag" href={waLink(lead.whatsapp, greeting())}><span>ابدأ المحادثة</span></a>
+        </div>
+      </section>
+    </main>
+  </div>
+</Lab>
+
+<script>
+  import { gsap, ScrollTrigger, mm, motionOK, finePointer, smoothScroll, magnetic, tilt, countUp, rise } from '../../scripts/lab/motion';
+  import { SplitText } from 'gsap/SplitText';
+
+  smoothScroll();
+  magnetic('.mag', 0.3);
+  tilt('.tile, .proj', 6);
+  countUp('[data-count]');
+  rise('.proj', 0.06);
+
+  mm.add(motionOK, () => {
+    // Variable-weight reveal: words rise from hairline to bold.
+    document.querySelectorAll<HTMLElement>('[data-split]').forEach((el, i) => {
+      SplitText.create(el, { type: 'words', autoSplit: true, onSplit: (self) => {
+        gsap.set(el, { visibility: 'visible' });
+        return gsap.from(self.words, { fontWeight: 160, opacity: 0, y: 40, filter: 'blur(10px)', duration: 1.4, ease: 'expo.out', stagger: 0.09,
+          delay: i === 0 ? 0.2 : 0, scrollTrigger: i === 0 ? undefined : { trigger: el, start: 'top 85%' } });
+      } });
+    });
+    gsap.from('.hero [data-fade]', { y: 24, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, delay: 0.8 });
+    gsap.from('.fan__card', { y: 200, rotation: 0, opacity: 0, duration: 1.6, ease: 'expo.out', stagger: 0.1, delay: 0.5 });
+
+    // Mesh blobs drift forever.
+    gsap.utils.toArray<HTMLElement>('.mesh i').forEach((b, i) => gsap.to(b, {
+      x: () => gsap.utils.random(-180, 180), y: () => gsap.utils.random(-140, 140), scale: () => gsap.utils.random(0.8, 1.3),
+      duration: 9 + i * 2, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatRefresh: true }));
+
+    gsap.to('.nav', { '--shrink': 1, scrollTrigger: { start: 80, end: 81, toggleActions: 'play none none reverse' }, duration: 0.4 });
+    gsap.from('.tile', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: '.bento__grid', start: 'top 80%' } });
+    gsap.from('.ring__v', { strokeDashoffset: 327, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.ring', start: 'top 85%' } });
+    gsap.from('.ticks li', { scaleY: 0, transformOrigin: 'bottom', stagger: 0.12, duration: 0.6, ease: 'back.out(2)', scrollTrigger: { trigger: '.ticks', start: 'top 85%' } });
+
+    // The first project opens from a card to the whole screen.
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.zoom__pin', start: 'top top', end: '+=140%', pin: true, scrub: 1 } });
+    tl.fromTo('.zoom__media', { clipPath: 'inset(22% 28% 22% 28% round 32px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none' })
+      .fromTo('.zoom__media img', { scale: 1.3 }, { scale: 1, ease: 'none' }, 0)
+      .from('.zoom__cap > *', { y: 40, opacity: 0, stagger: 0.05, duration: 0.3 }, 0.65);
+
+    // Two columns of reviews scroll in opposite directions.
+    gsap.utils.toArray<HTMLElement>('.col').forEach((c) => {
+      const up = c.dataset.dir === '0';
+      gsap.fromTo(c, { yPercent: up ? 0 : -50 }, { yPercent: up ? -50 : 0, duration: 40, ease: 'none', repeat: -1 });
+    });
+  });
+
+  mm.add(`${motionOK} and ${finePointer}`, () => {
+    // Fan cards and mesh lean with the pointer.
+    const items = gsap.utils.toArray<HTMLElement>('.fan__card').map((el, i) => ({
+      x: gsap.quickTo(el, 'x', { duration: 1, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1, ease: 'power3' }), d: (i + 1) * 14 }));
+    const move = (e: PointerEvent) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+      items.forEach((it) => { it.x(nx * it.d); it.y(ny * it.d); });
+    };
+    addEventListener('pointermove', move);
+    return () => removeEventListener('pointermove', move);
+  });
+
+  addEventListener('load', () => ScrollTrigger.refresh());
+</script>
+
+<style is:global>
+  @property --shrink { syntax: '<number>'; inherits: true; initial-value: 0; }
+  @property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .dc {
+    --bg: #f6f3ee; --ink: #141210; --mute: #6c665e; --acc: #ff5a1f;
+    --b1: #ff8a4c; --b2: #ffc48a; --b3: #ff9eb1; --b4: #f9dcae;
+    --glass: rgb(255 255 255 / 0.55); --glass-line: rgb(255 255 255 / 0.85);
+    --font: 'Readex Pro Variable', system-ui, sans-serif;
+    --pad: clamp(18px, 4.5vw, 64px); --max: 1280px;
+    position: relative; isolation: isolate; background: var(--bg); color: var(--ink); font: 300 17px/1.8 var(--font); min-height: 100vh;
+  }
+  .dc a { color: inherit; text-decoration: none; }
+  .dc :focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; }
+  .dc h1, .dc h2, .dc h3 { font-weight: 600; letter-spacing: 0; margin: 0; }
+  .dc h2 { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.3; margin-bottom: 0.8em; max-width: 18ch; }
+  .dc main > section { max-width: var(--max); margin-inline: auto; padding: clamp(80px, 14vh, 160px) var(--pad); }
+
+  .dc .mesh { position: fixed; inset: 0; z-index: -1; overflow: hidden; filter: blur(70px) saturate(1.2); opacity: 0.75; pointer-events: none; }
+  .dc .mesh i { position: absolute; width: 46vmax; aspect-ratio: 1; border-radius: 50%; }
+  .dc .mesh i:nth-child(1) { background: var(--b1); top: -18vmax; inset-inline-start: -10vmax; }
+  .dc .mesh i:nth-child(2) { background: var(--b2); top: 10vmax; inset-inline-end: -16vmax; }
+  .dc .mesh i:nth-child(3) { background: var(--b3); bottom: -20vmax; inset-inline-start: 20vmax; opacity: 0.7; }
+  .dc .mesh i:nth-child(4) { background: var(--b4); top: 30vmax; inset-inline-start: 30vmax; }
+
+  .dc .glass { background: var(--glass); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid var(--glass-line); box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 20px 50px -20px rgb(80 40 10 / 0.25); }
+
+  .dc .nav { position: fixed; top: 18px; inset-inline: 0; margin-inline: auto; z-index: 50; display: flex; align-items: center; gap: clamp(16px, 3vw, 40px);
+    padding: 8px 8px 8px 8px; padding-inline-start: 24px; border-radius: 999px; width: min(calc(100% - 32px), 760px);
+    justify-content: space-between; background: rgb(255 255 255 / calc(0.35 + var(--shrink) * 0.35)); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); border: 1px solid var(--glass-line); }
+  .dc .logo { font-weight: 700; font-size: 22px; }
+  .dc .logo i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); margin-inline-start: 3px; }
+  .dc .nav nav { display: flex; gap: 26px; font-size: 15px; font-weight: 400; }
+  .dc .nav nav a { color: var(--mute); transition: color 0.25s; } .dc .nav nav a:hover { color: var(--ink); }
+  .dc .nav__cta { background: var(--ink); color: #fff; padding: 9px 22px; border-radius: 999px; font-size: 15px; font-weight: 500; }
+  @media (max-width: 680px) { .dc .nav nav { display: none; } }
+
+  .dc .hero { min-height: 100svh; display: grid; justify-items: center; align-content: center; text-align: center; gap: 26px; padding-top: 140px !important; }
+  .dc .hero h1 { font-size: clamp(3.2rem, 9.5vw, 9rem); line-height: 1.15; font-weight: 700; }
+  /* SplitText wraps words in their own boxes, so the clip has to sit on them, not only on the span. */
+  .dc .grad, .dc .grad > * { background-image: linear-gradient(100deg, #ff3d00, var(--acc) 40%, #ff9a5c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .dc .hero p { font-size: clamp(1.1rem, 1.5vw, 1.35rem); color: var(--mute); max-width: 34ch; margin: 0; }
+  .dc .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .dc .btn { display: inline-flex; align-items: center; padding: 16px 32px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 500; position: relative; overflow: hidden; transition: box-shadow 0.3s; }
+  .dc .btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, #ff3d00, var(--acc), #ff9a5c); opacity: 0; transition: opacity 0.4s; }
+  .dc .btn:hover::before { opacity: 1; } .dc .btn:hover { box-shadow: 0 12px 30px -8px rgb(255 90 31 / 0.55); }
+  .dc .btn span { position: relative; }
+  .dc .btn--glass { background: var(--glass); color: var(--ink); border: 1px solid var(--glass-line); backdrop-filter: blur(14px); }
+  .dc .btn--glass::before { display: none; }
+  .dc .fan { position: relative; height: clamp(200px, 28vw, 360px); width: min(100%, 900px); margin-top: 20px; }
+  .dc .fan__card { position: absolute; inset-inline: 0; top: 0; width: clamp(220px, 32vw, 440px); aspect-ratio: 16 / 10; margin: 0 auto;
+    rotate: calc(var(--i) * 8deg); transform-origin: 50% 140%; border-radius: 20px; overflow: hidden; border: 6px solid rgb(255 255 255 / 0.75); box-shadow: 0 30px 60px -20px rgb(60 30 10 / 0.35); background: #fff; }
+  .dc .fan__card:nth-child(2) { z-index: 2; }
+  .dc .fan__card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .dc .bento__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+  .dc .tile { position: relative; display: grid; align-content: start; gap: 10px; padding: 30px; border-radius: 28px; min-height: 280px; overflow: hidden; }
+  .dc .tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.8), transparent 40%); opacity: 0; transition: opacity 0.3s; }
+  .dc .tile:hover::after { opacity: 1; }
+  .dc .tile--0 { grid-column: span 4; } .dc .tile--1 { grid-column: span 2; } .dc .tile--2 { grid-column: span 2; }
+  .dc .tile--3 { grid-column: span 2; } .dc .tile--stat { grid-column: span 2; }
+  @media (max-width: 860px) { .dc .bento__grid { grid-template-columns: minmax(0, 1fr); } .dc .tile { grid-column: auto !important; } }
+  .dc .tile__k { font-size: 1.45rem; font-weight: 600; line-height: 1.4; }
+  .dc .tile p { margin: 0; color: var(--mute); font-size: 15.5px; max-width: 40ch; }
+  .dc .tile__o { margin-top: auto; font-size: 14px; font-weight: 500; color: var(--acc); }
+  .dc .ring { position: absolute; inset-inline-end: 30px; bottom: 30px; width: 120px; transform: rotate(-90deg); }
+  .dc .ring circle { fill: none; stroke: rgb(20 18 16 / 0.08); stroke-width: 8; }
+  .dc .ring .ring__v { stroke: var(--acc); stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: 60; }
+  .dc .ticks { list-style: none; margin: 0; padding: 0; display: flex; align-items: end; gap: 8px; height: 60px; }
+  .dc .ticks li { width: 14px; border-radius: 6px; background: var(--acc); opacity: 0.85; }
+  .dc .ticks li:nth-child(1) { height: 30%; } .dc .ticks li:nth-child(2) { height: 50%; } .dc .ticks li:nth-child(3) { height: 65%; }
+  .dc .ticks li:nth-child(4) { height: 85%; } .dc .ticks li:nth-child(5) { height: 100%; }
+  .dc .tile--stat { align-content: center; }
+  .dc .big { font-size: clamp(3.4rem, 6vw, 5.4rem); font-weight: 700; line-height: 1; color: var(--acc); }
+
+  .dc .zoom { max-width: none !important; padding: 0 !important; }
+  .dc .zoom__pin { position: relative; height: 100svh; display: grid; place-items: center; overflow: hidden; }
+  .dc .zoom__media { position: absolute; inset: 0; margin: 0; will-change: clip-path; }
+  .dc .zoom__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dc .zoom__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 8 6 / 0.75), transparent 60%); }
+  .dc .zoom__cap { position: absolute; inset-inline: var(--pad); bottom: clamp(30px, 8vh, 80px); color: #fff; display: grid; gap: 10px; justify-items: start; max-width: 40ch; }
+  .dc .zoom__cap h2 { margin: 0; font-size: clamp(2.2rem, 5vw, 4.4rem); }
+  .dc .zoom__cap p { margin: 0; opacity: 0.85; }
+  .dc .zoom__cap .btn--glass { background: rgb(255 255 255 / 0.18); color: #fff; border-color: rgb(255 255 255 / 0.4); }
+
+  .dc .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+  .dc .proj { display: grid; gap: 8px; padding: 12px 12px 20px; border-radius: 26px; }
+  .dc .proj figure { margin: 0; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; }
+  .dc .proj img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .dc .proj:hover img { scale: 1.07; }
+  .dc .proj__k { color: var(--acc); font-size: 14px; padding-inline: 8px; margin-top: 6px; }
+  .dc .proj h3 { font-size: 1.15rem; line-height: 1.5; padding-inline: 8px; font-weight: 500; }
+
+  .dc .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; height: 640px; overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent); }
+  @media (max-width: 760px) { .dc .cols { grid-template-columns: minmax(0, 1fr); } .dc .col[data-dir='1'] { display: none; } }
+  .dc .col { display: grid; gap: 18px; align-content: start; }
+  .dc .vq { margin: 0; padding: 26px; border-radius: 24px; }
+  .dc .vq blockquote { margin: 0 0 12px; font-size: 1.02rem; line-height: 1.85; }
+  .dc .vq figcaption { font-size: 14px; color: var(--mute); } .dc .vq b { color: var(--ink); font-weight: 600; margin-inline-end: 6px; }
+
+  .dc .close { padding-bottom: 160px !important; }
+  .dc .close__card { position: relative; display: grid; justify-items: center; text-align: center; gap: 18px; padding: clamp(50px, 9vw, 110px) 24px; border-radius: 40px;
+    background: rgb(255 255 255 / 0.5); backdrop-filter: blur(24px); isolation: isolate; }
+  .dc .close__card::before { content: ''; position: absolute; inset: 0; z-index: -1; padding: 2px; border-radius: inherit;
+    background: conic-gradient(from var(--angle), transparent 0 60%, var(--acc), #ffc48a, transparent 95%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: dc-spin 5s linear infinite; }
+  @keyframes dc-spin { to { --angle: 360deg; } }
+  .dc .close h2 { margin: 0; font-size: clamp(2.6rem, 7vw, 6rem); }
+  .dc .close p { margin: 0 0 10px; color: var(--mute); }
+  @media (prefers-reduced-motion: reduce) { .dc .close__card::before { animation: none; } }
+</style>

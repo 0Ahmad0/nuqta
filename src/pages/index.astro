@@ -1,0 +1,192 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+import Icon from '../components/Icon.astro';
+import WhatsAppPicker from '../components/WhatsAppPicker.astro';
+
+const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
+const services = (await getCollection('services')).sort(byOrder);
+const projects = (await getCollection('projects')).sort(byOrder);
+const voices = (await getCollection('testimonials')).sort(byOrder);
+const team = (await getCollection('team')).sort(byOrder);
+const faqs = (await getCollection('faqs')).sort(byOrder);
+
+const featured = voices.find((x) => x.data.featured) ?? voices[0];
+const rest = voices.filter((x) => x !== featured);
+const lead = team.find((m) => m.id === 'ahmad')!;
+const others = team.filter((m) => m !== lead);
+const categories = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
+
+const stops = [
+  ['الاتفاق', 'نسمع وش مطلوب منك، ونسألك عن مستواك وموعد التسليم.'],
+  ['الخطة المكتوبة', 'مراحل واضحة، ولكل مرحلة تاريخ نتفق عليه قبل ما نبدأ.'],
+  ['التنفيذ', 'نشتغل مرحلة مرحلة، ويوصلك تحديث عند نهاية كل وحدة.'],
+  ['المراجعة', 'نختبر معك، ونصلح الملاحظات قبل الموعد.'],
+  ['التسليم', 'جلسة أخيرة تشرح فيها كل جزء، ومعك التوثيق كاملًا.'],
+];
+---
+<Base title="نُقطة | مشروعك، بالنقطة" description="إرشاد وتنفيذ موثّق لمشاريع طلاب التقنية في السعودية والخليج: تخطيط، مراجعة كود، ومتابعة حتى التسليم.">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__stage">
+      <figure class="mark" aria-hidden="true">
+        <span class="mark__word">ٮقطة<span class="mark__dot" data-eye><span></span></span><span class="guide guide--asc" style="--i:0"><i>رأس الطاء <span class="num">٦٨٨</span></i></span><span class="guide guide--tooth" style="--i:1"><i>رأس السن <span class="num">٣٨٨</span></i></span><span class="guide guide--base" style="--i:2"><i>خط الأساس <span class="num">٠</span></i></span><span class="guide guide--v" style="--i:3"></span></span>
+      </figure>
+      <div class="hero__ledge">
+        <h1 id="hero-title">مشروعك، بالنقطة.</h1>
+        <div class="hero__side">
+          <p class="lead">نخطط معك، نراجع كودك، ونبني معك مشروعك موثّقًا، بموعد مكتوب نلتزم فيه.</p>
+          <div class="actions">
+            <WhatsAppPicker id="hero" label="كلّمنا على واتساب" variant="primary" />
+            <a class="link" href="#work">شوف أعمالنا</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="head" data-reveal>
+        <h2 id="services-title">أربع طرق نمسك فيها مشروعك.</h2>
+        <p class="lead">اختر اللي يناسب مرحلتك. وكل خدمة تطلع منها بشي ملموس.</p>
+      </div>
+      <ul class="ledger" role="list">
+        {services.map((svc) => (
+          <li data-reveal>
+            <h3>{svc.data.title}</h3>
+            <p>{svc.data.summary}</p>
+            <dl class="ledger__out"><dt>تطلع منها بـ</dt><dd>{svc.data.outcome}</dd></dl>
+            <WhatsAppPicker id={svc.id} label="اسألنا" topic={svc.data.title} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--band" id="process" aria-labelledby="process-title">
+    <div class="container">
+      <div class="head" data-reveal>
+        <h2 id="process-title">الموعد عندنا مكتوب، مو تقريبي.</h2>
+        <p class="lead">من أول رسالة لآخر جلسة، تعرف وين صار مشروعك ومتى المرحلة الجاية.</p>
+      </div>
+      <div class="ruler">
+        <div class="ruler__bar" aria-hidden="true"></div>
+        <ol class="ruler__stops" data-reveal>
+          {stops.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section work" id="work" aria-labelledby="work-title" data-peek>
+    <div class="container">
+      <div class="head" data-reveal>
+        <h2 id="work-title">أعمال حقيقية، تقدر تجربها.</h2>
+        <p class="lead">من مشاريع أحمد لعملاء في السعودية والخليج وغيرها. افتح أي مشروع وشوف تفاصيله.</p>
+      </div>
+      <fieldset class="filters">
+        <legend>اعرض</legend>
+        <input type="radio" name="cat" id="f-all" checked /><label for="f-all">الكل</label>
+        {Object.entries(categories).map(([id, label]) => (
+          <><input type="radio" name="cat" id={`f-${id}`} /><label for={`f-${id}`}>{label}</label></>
+        ))}
+      </fieldset>
+      <ol class="index" role="list">
+        {projects.map((pr) => (
+          <li class="row" data-cat={pr.data.category}>
+            <a href={url(`/work/${pr.id}`)} data-cursor="شوف" style={`--vt: t-${pr.id}`}>
+              <h3>{pr.data.title}</h3>
+              <span class="row__summary">{pr.data.summary}</span>
+              <bdi class="row__tech" dir="ltr">{pr.data.tech.slice(0, 3).join(', ')}</bdi>
+              <span class="row__cat">{categories[pr.data.category]}</span>
+              <img class="row__peek" src={pr.data.cover.src} alt="" loading="lazy" decoding="async" width="300" height="225" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--band" id="voices" aria-labelledby="voices-title">
+    <div class="container">
+      <h2 id="voices-title" class="visually-hidden">آراء العملاء</h2>
+      <figure class="voice" data-reveal>
+        <blockquote>{featured.data.quote}</blockquote>
+        <figcaption class="who"><b>{featured.data.author}</b><span>{featured.data.role}، {featured.data.country}</span></figcaption>
+      </figure>
+      <ul class="rail" role="list" tabindex="0" aria-label="آراء عملاء أحمد">
+        {rest.map((x) => (
+          <li class="slip crop">
+            <blockquote>{x.data.quote}</blockquote>
+            <p class="who"><b>{x.data.author}</b><span>{x.data.role}، {x.data.country}</span></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="team" aria-labelledby="team-title">
+    <div class="container">
+      <div class="head" data-reveal>
+        <h2 id="team-title">ثلاثة، وكل واحد يعرف دوره.</h2>
+        <p class="lead">مهندس يشتغل على الكود، وفريق سعودي يتابع معك من أول رسالة.</p>
+      </div>
+      <div class="team">
+        <article class="person person--lead" data-reveal>
+          <span class="person__mono crop" aria-hidden="true">{lead.data.initials}</span>
+          <div>
+            <h3>{lead.data.name}</h3>
+            <p class="person__role">{lead.data.role}. مهندس برمجيات من جامعة دمشق، متخصص في Flutter وتطبيقات الويب.</p>
+            <div class="person__links">
+              {lead.data.links.map((l) => <a class="link" href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}
+            </div>
+            <div class="stats">
+              <div><b class="num">+٤</b><span>سنوات خبرة</span></div>
+              <div><b class="num">+٢٠</b><span>مشروعًا</span></div>
+              <div><b class="num">+١٥</b><span>عميلًا</span></div>
+            </div>
+          </div>
+        </article>
+        <div class="team__side">
+          {others.map((m) => (
+            <article class="person" data-reveal>
+              <span class="person__mono crop" aria-hidden="true">{m.data.initials}</span>
+              <div>
+                <h3>{m.data.name}</h3>
+                <p class="person__role">{m.data.role}{m.data.country && <>، من {m.data.country}</>}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="faq" aria-labelledby="faq-title">
+    <div class="container faq">
+      <div class="head">
+        <h2 id="faq-title">قبل ما تكلّمنا.</h2>
+        <p class="lead">أكثر الأسئلة اللي توصلنا.</p>
+      </div>
+      <div class="faq__list">
+        {faqs.map((q) => (
+          <details>
+            <summary>{q.data.question}<Icon name="plus" /></summary>
+            <p>{q.data.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section close" aria-labelledby="close-title">
+    <div class="container close__inner">
+      <h2 id="close-title">قل لنا وين وصلت، ونرد عليك بالخطوة الجاية.</h2>
+      <div class="hero__side">
+        <p class="lead">رسالة واتساب جاهزة، تعدّلها وترسلها لمن تختار من الفريق.</p>
+        <WhatsAppPicker id="close" label="ابدأ المحادثة" variant="primary" />
+      </div>
+    </div>
+  </section>
+</Base>

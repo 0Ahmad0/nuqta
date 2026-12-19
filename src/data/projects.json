@@ -1,0 +1,183 @@
+[
+  {
+    "id": "mapkey",
+    "title": "ماب كي",
+    "category": "web",
+    "summary": "منصة عقارية سعودية ثنائية اللغة لعرض المشاريع السكنية وعقارات التأجير",
+    "body": [
+      "منصة عقارية حديثة ثنائية اللغة لعرض المشاريع السكنية وعقارات التأجير في المملكة العربية السعودية.",
+      "تصميم متجاوب بالعربية والإنجليزية، ودعم اتجاهي RTL وLTR، ومعارض صور ومخططات تفصيلية، ومواصفات الوحدات، وخيارات البحث والتصفية، وربط المواقع بدقة على خرائط Google."
+    ],
+    "features": [],
+    "tech": ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/a39169c65883-640.webp", "alt": "واجهة منصة ماب كي العقارية" },
+    "links": [{ "label": "الموقع", "href": "https://mapkey.sa/ar" }],
+    "featured": true,
+    "order": 1
+  },
+  {
+    "id": "daftar",
+    "title": "دفتر",
+    "category": "mobile",
+    "summary": "دفتر ديون عربي يعمل بدون إنترنت لأصحاب المحلات الصغيرة",
+    "body": [
+      "تطبيق جوال عربي بالكامل يعمل بدون إنترنت، يحل محل الدفتر الورقي لتتبّع ديون الزبائن والمدفوعات، بالليرة القديمة والجديدة معًا مع حفظ معامل التحويل في كل عملية.",
+      "قواعد المال مطبّقة داخل قاعدة البيانات لا في الواجهة: سجل append-only في Postgres لا يُعدّل ولا يُحذف، والتصحيح بقيد تسوية صريح. خصوصية كاملة لكل متجر، حتى المسؤول لا يقرأ بيانات الزبائن.",
+      "منظومة كاملة في مستودع واحد: تطبيق Flutter بنحو 20 ألف سطر و45 ملف اختبار، لوحة تحكم React 19 وTypeScript، وموقع ثنائي اللغة بنتيجة Lighthouse كاملة 100/100/100/100."
+    ],
+    "features": ["يعمل أولًا بلا إنترنت، والسحابة نسخة احتياطية مشفّرة", "بحث عربي ذكي يفهم أشكال الألف والياء والتاء المربوطة", "قفل برمز سري وبصمة، وتصدير واستعادة CSV وJSON"],
+    "tech": ["Flutter", "Supabase", "Postgres", "React", "TypeScript"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/dcc7fe1a68f2-960.webp", "alt": "شاشات تطبيق دفتر لإدارة الديون" },
+    "links": [{ "label": "صفحة التطبيق", "href": "https://0ahmad0.github.io/Daftar-App" }],
+    "featured": true,
+    "order": 2
+  },
+  {
+    "id": "enjaz",
+    "title": "إنجاز",
+    "category": "mobile",
+    "summary": "منصة لإدارة مشاريع التخرج: الطالب يتابع تقدمه والمشرف يوجّه",
+    "body": ["منصة متكاملة لإدارة مشاريع التخرج الجامعية، تتيح للطلاب متابعة تقدمهم وللمشرفين الإشراف على سير العمل وتوجيهه."],
+    "features": [],
+    "tech": ["Flutter", "Dart", "Firebase"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/0f24201fbd49-960.webp", "alt": "شاشات تطبيق إنجاز لمشاريع التخرج" },
+    "links": [{ "label": "تجربة مباشرة", "href": "https://appetize.io/app/b_fcp252ls5x6lzx4eoxiggsiaxe?device=pixel7&osVersion=13.0&toolbar=true" }],
+    "featured": false,
+    "order": 3
+  },
+  {
+    "id": "tibyan",
+    "title": "تبيان، غريب القرآن",
+    "category": "mobile",
+    "summary": "شرح الألفاظ الغريبة في القرآن، يعمل أوفلاين وبلا إعلانات",
+    "body": [
+      "تطبيق يشرح معاني الألفاظ الغريبة والنادرة في القرآن الكريم، مع التركيز على المفردات التي وردت مرة واحدة.",
+      "يضم السبحة الرقمية، والأذكار، والأدعية، ومواقيت الصلاة، وبوصلة القبلة. يعمل أوفلاين بالكامل، مع الالتزام بالدقة والخصوصية وبدون إعلانات."
+    ],
+    "features": [],
+    "tech": ["Flutter", "Dart", "Offline", "RTL"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/0938a598d412-640.webp", "alt": "شاشات تطبيق تبيان" },
+    "links": [
+      { "label": "الموقع", "href": "https://0ahmad0.github.io/tibyan/" },
+      { "label": "Google Play", "href": "https://play.google.com/store/apps/details?id=com.app.tibyan" }
+    ],
+    "featured": false,
+    "order": 4
+  },
+  {
+    "id": "sanad",
+    "title": "سند",
+    "category": "mobile",
+    "summary": "تطبيق للطلاب لطلب الدروس والإجابة على الأسئلة، مع مساعد صوتي",
+    "body": ["تطبيق للطلاب لطلب الدروس والإجابة على الأسئلة، مع لوحة إدارة للمسؤول ودعم المساعد الصوتي."],
+    "features": [],
+    "tech": ["Flutter", "Dart", "AI"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/5e7f490eca6b-960.webp", "alt": "شاشات تطبيق سند" },
+    "links": [{ "label": "تجربة مباشرة", "href": "https://appetize.io/app/b_n7dwad2drhui4khl6squgroyae?device=pixel7&osVersion=13.0&toolbar=true" }],
+    "featured": false,
+    "order": 5
+  },
+  {
+    "id": "daraa-attendance",
+    "title": "بوابة الحضور الإلكتروني، محافظة درعا",
+    "category": "web",
+    "summary": "بوابة حضور رسمية برموز QR متجددة، تحفظ العملية إذا انقطع الإنترنت",
+    "body": [
+      "بوابة ويب رسمية لنظام الحضور والانصراف الإلكتروني في محافظة درعا: تسجيل جهاز البوابة، وعرض رموز QR متجددة ومحددة الصلاحية، ومسح رموز الحضور المشفرة عبر الكاميرا.",
+      "عند انقطاع الاتصال تُحفظ العملية المعلقة مؤقتًا وتتم مزامنتها تلقائيًا بعد عودة الإنترنت. مع معالجة انتهاء الجلسة وترويسات حماية للإنتاج."
+    ],
+    "features": [],
+    "tech": ["React", "TypeScript", "Vite", "Node.js"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/0e0194f852c7-640.webp", "alt": "واجهة بوابة الحضور الإلكتروني" },
+    "links": [{ "label": "البوابة", "href": "https://portal.attendance.daraa.gov.sy/" }],
+    "featured": false,
+    "order": 6
+  },
+  {
+    "id": "vivafone",
+    "title": "فيفافون",
+    "category": "mobile",
+    "summary": "منصة eSIM لشراء باقات البيانات وتفعيلها في أكثر من 140 دولة",
+    "body": [
+      "منصة eSIM من Aractech تتيح للمسافرين شراء وتفعيل وإدارة باقات البيانات في أكثر من 140 دولة مباشرة من أجهزتهم، بدون شريحة فعلية.",
+      "تفعيل فوري عبر رمز QR، ودعم عدة لغات وعملات، وتتبع استهلاك البيانات لحظة بلحظة."
+    ],
+    "features": [],
+    "tech": ["Flutter", "Dart", "REST API"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/882dc001eee9-480.webp", "alt": "شاشات تطبيق فيفافون" },
+    "links": [
+      { "label": "الموقع", "href": "https://vivafone.net/" },
+      { "label": "Google Play", "href": "https://play.google.com/store/apps/details?id=net.vivafone.vivafone_app&hl=en" },
+      { "label": "App Store", "href": "https://apps.apple.com/us/app/vivafone-esim-data/id6755602184" }
+    ],
+    "featured": false,
+    "order": 7
+  },
+  {
+    "id": "sande",
+    "title": "متجر ساندي",
+    "category": "mobile",
+    "summary": "متجر إلكتروني للمنتجات الحلال والشرقية في أوروبا، بتتبع طلبات لحظي",
+    "body": [
+      "منصة تجارة إلكترونية متكاملة تسهّل وصول المنتجات الحلال والشرقية للمقيمين في أوروبا، مع توصيل من المتاجر المحلية.",
+      "واجهة برمجية Laravel متكاملة مع Firebase للمصادقة والإشعارات الفورية."
+    ],
+    "features": ["تتبع الطلبات في الوقت الفعلي", "دعم العربية والإنجليزية", "لوحة تحكم لإدارة المخزون", "نظام متاجر متعددة"],
+    "tech": ["Flutter", "Dart", "Laravel", "Firebase"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/943b5e725269-480.webp", "alt": "شاشات تطبيق متجر ساندي" },
+    "links": [
+      { "label": "Google Play", "href": "https://play.google.com/store/apps/details?id=com.sande.shop" },
+      { "label": "App Store", "href": "https://apps.apple.com/us/app/sande-shop/id6740814147" }
+    ],
+    "featured": false,
+    "order": 8
+  },
+  {
+    "id": "tigre",
+    "title": "تيجري",
+    "category": "mobile",
+    "summary": "تطبيق طلب طعام متعدد المطاعم، بتخصيص الوجبات وتتبع فوري",
+    "body": ["تطبيق يجمع مطاعم متنوعة في مكان واحد: تصفح القوائم، خصّص طلبك، وتابعه لحظة بلحظة حتى يوصلك. منصة متعددة البائعين بمدفوعات آمنة وتقييمات وعروض."],
+    "features": [],
+    "tech": ["Flutter", "Dart", "Firebase"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/53d6c6962c85-640.webp", "alt": "شاشات تطبيق تيجري" },
+    "links": [
+      { "label": "Google Play", "href": "https://play.google.com/store/apps/details?id=com.tigree.app.v2" },
+      { "label": "App Store", "href": "https://apps.apple.com/us/app/tigre/id6479939935" }
+    ],
+    "featured": false,
+    "order": 9
+  },
+  {
+    "id": "soft-store",
+    "title": "متجر سوفت",
+    "category": "web",
+    "summary": "متجر أزياء نسائية بطلب عبر واتساب ولوحة تحكم كاملة لصاحبة المتجر",
+    "body": ["متجر إلكتروني يتصفح فيه الزبون المنتجات ويطلبها مباشرة عبر واتساب، بينما يدير صاحب المتجر المحتوى بالكامل من لوحة تحكم خلفية، بواجهة تعكس هوية العلامة."],
+    "features": [],
+    "tech": ["React", "Vite", "Tailwind CSS", "Framer Motion"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/d2ad7f3e6a7a-960.webp", "alt": "واجهة متجر سوفت" },
+    "links": [
+      { "label": "المتجر", "href": "https://softstore.me/" },
+      { "label": "GitHub", "href": "https://github.com/0Ahmad0/SOFT-STORE" }
+    ],
+    "featured": false,
+    "order": 10
+  },
+  {
+    "id": "ward-bot",
+    "title": "بوت ورد",
+    "category": "bot",
+    "summary": "بوت تيليجرام يرسل وردك اليومي من القرآن في الوقت اللي تحدده",
+    "body": ["بوت تيليجرام يرسل وردك اليومي من القرآن تلقائيًا في الوقت الذي تحدده: عدد الصفحات، متابعة آخر صفحة، وملف PDF تلقائي للأجزاء الطويلة. يدعم العربية والإنجليزية، مع لوحة إحصائيات وبث عام."],
+    "features": [],
+    "tech": ["Python", "aiogram", "APScheduler", "SQLite"],
+    "cover": { "src": "https://ahmadalhariri.dev/images/fde751656c92-960.webp", "alt": "محادثة بوت ورد على تيليجرام" },
+    "links": [
+      { "label": "البوت", "href": "https://t.me/quranKhatmabot" },
+      { "label": "GitHub", "href": "https://github.com/0Ahmad0/quran_tele" }
+    ],
+    "featured": false,
+    "order": 11
+  }
+]

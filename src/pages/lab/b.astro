@@ -1,0 +1,280 @@
+---
+// Direction B: playful. A dot character that watches you, stickers you can throw, crossing bands, stacked cards.
+import '@fontsource-variable/reem-kufi';
+import '@fontsource/almarai/400.css';
+import '@fontsource/almarai/700.css';
+import { getCollection } from 'astro:content';
+import Lab from '../../layouts/Lab.astro';
+import { waLink, greeting } from '../../lib/whatsapp';
+import { url } from '../../lib/url';
+
+const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
+const services = (await getCollection('services')).sort(byOrder);
+const projects = (await getCollection('projects')).sort(byOrder).slice(0, 5);
+const voices = (await getCollection('testimonials')).sort(byOrder).slice(0, 4);
+const lead = (await getCollection('team')).sort(byOrder)[0].data;
+const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
+const tones = ['orange', 'blue', 'pink', 'lime', 'sky'];
+const words = ['بالنقطة', 'بموعده', 'موثّق', 'مشروح', 'معك خطوة بخطوة'];
+const ar = (n: number) => n.toLocaleString('ar-SA');
+---
+<Lab title="B مرح | نُقطة">
+  <div class="db">
+    <header class="top">
+      <a class="logo" href="#top">نقطة<i></i></a>
+      <a class="chip mag" href={waLink(lead.whatsapp, greeting())}>كلّمنا</a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero__text">
+          <h1 data-pop>مشروعك، <span>بالنقطة.</span></h1>
+          <p data-fade>نخطط معك، نراجع، ونبني مشروعك الجامعي موثّقًا وبموعد مكتوب.</p>
+          <a class="big-btn mag" href={waLink(lead.whatsapp, greeting())} data-fade>كلّمنا على واتساب</a>
+        </div>
+
+        <div class="buddy" aria-hidden="true">
+          <div class="buddy__body">
+            <span class="eye"><i></i></span><span class="eye"><i></i></span>
+            <span class="cheek"></span><span class="cheek"></span>
+            <span class="mouth"></span>
+          </div>
+          <div class="buddy__shadow"></div>
+        </div>
+
+        <div class="stickers" aria-hidden="true">
+          <span class="st st--blue" style="--x: 4%; --y: 16%; --r: -12deg">بموعده</span>
+          <span class="st st--lime" style="--x: 38%; --y: 13%; --r: 9deg">موثّق</span>
+          <span class="st st--pink" style="--x: 5%; --y: 84%; --r: 6deg">+٢٠ مشروع</span>
+          <span class="st st--ink" style="--x: 34%; --y: 88%; --r: -8deg"><bdi>Flutter</bdi></span>
+          <span class="st st--star" style="--x: 44%; --y: 30%; --r: 0deg"></span>
+          <span class="st st--orange" style="--x: 1%; --y: 50%; --r: 14deg">جلسة تسليم</span>
+        </div>
+      </section>
+
+      <div class="bands" aria-hidden="true">
+        <div class="bandx bandx--a"><div class="bandx__track">{[0, 1].map(() => words.map((w) => <span>{w}<i></i></span>))}</div></div>
+        <div class="bandx bandx--b"><div class="bandx__track">{[0, 1].map(() => words.map((w) => <span>{w}<i></i></span>))}</div></div>
+      </div>
+
+      <section class="svc">
+        <h2 data-pop>وش نسوي لك؟</h2>
+        <div class="svc__grid">
+          {services.map((s, i) => (
+            <a class={`sc sc--${tones[i]}`} href={waLink(lead.whatsapp, greeting(s.data.title))}>
+              <span class="sc__n">{ar(i + 1)}</span>
+              <h3>{s.data.title}</h3>
+              <p>{s.data.summary}</p>
+              <span class="sc__out">تطلع منها بـ: {s.data.outcome}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="stack" id="work">
+        <h2 data-pop>شغل حقيقي، مو كلام.</h2>
+        {projects.map((p, i) => (
+          <a class={`pc pc--${tones[i]}`} href={url(`/lab/b/${p.id}`)} style={`--i: ${i}`}>
+            <div class="pc__text">
+              <span class="pc__tag">{kind[p.data.category]}</span>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.summary}</p>
+            </div>
+            <figure><img src={p.data.cover.src} alt={p.data.cover.alt} loading="lazy" /></figure>
+          </a>
+        ))}
+      </section>
+
+      <section class="talk">
+        <h2 data-pop>وش قالوا عنّا؟</h2>
+        <div class="talk__grid">
+          {voices.map((v, i) => (
+            <figure class={`bub bub--${tones[(i + 1) % 5]}`}>
+              <blockquote>{v.data.quote}</blockquote>
+              <figcaption><b>{v.data.author}</b>، {v.data.role}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section class="bye">
+        <div class="buddy buddy--sm" aria-hidden="true">
+          <div class="buddy__body"><span class="eye"><i></i></span><span class="eye"><i></i></span><span class="mouth"></span></div>
+        </div>
+        <h2 data-pop>قلها لنا، ونرد عليك اليوم.</h2>
+        <a class="big-btn big-btn--wobble mag" href={waLink(lead.whatsapp, greeting())}>ابدأ المحادثة</a>
+      </section>
+    </main>
+  </div>
+</Lab>
+
+<script>
+  import { gsap, ScrollTrigger, mm, motionOK, smoothScroll, magnetic, tilt, marquee } from '../../scripts/lab/motion';
+  import { Draggable } from 'gsap/Draggable';
+  import { InertiaPlugin } from 'gsap/InertiaPlugin';
+  import { SplitText } from 'gsap/SplitText';
+  gsap.registerPlugin(Draggable, InertiaPlugin);
+
+  smoothScroll();
+  magnetic('.mag', 0.3);
+  tilt('.sc', 10);
+  document.querySelectorAll<HTMLElement>('.bandx__track').forEach((t, i) => marquee(t, 26, i === 1));
+
+  // Eyes follow the pointer wherever it is on the page.
+  const pupils = [...document.querySelectorAll<HTMLElement>('.eye i')].map((p) => ({
+    el: p, x: gsap.quickTo(p, 'x', { duration: 0.3, ease: 'power3' }), y: gsap.quickTo(p, 'y', { duration: 0.3, ease: 'power3' }),
+  }));
+  addEventListener('pointermove', (e) => {
+    for (const p of pupils) {
+      const r = p.el.parentElement!.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const a = Math.atan2(dy, dx), d = Math.min(Math.hypot(dx, dy) / 12, r.width * 0.24);
+      p.x(Math.cos(a) * d); p.y(Math.sin(a) * d);
+    }
+  });
+
+  mm.add(motionOK, () => {
+    // Headlines pop word by word, each with its own little tilt.
+    document.querySelectorAll<HTMLElement>('[data-pop]').forEach((el, i) => {
+      SplitText.create(el, { type: 'words', autoSplit: true, onSplit: (self) => gsap.from(self.words, {
+        scale: 0, rotation: () => gsap.utils.random(-25, 25), opacity: 0, duration: 0.9, ease: 'back.out(2.2)', stagger: 0.08,
+        delay: i === 0 ? 0.3 : 0, scrollTrigger: i === 0 ? undefined : { trigger: el, start: 'top 85%' },
+      }) });
+    });
+    gsap.from('.hero [data-fade]', { y: 30, opacity: 0, duration: 0.9, ease: 'back.out(1.6)', stagger: 0.1, delay: 0.8 });
+
+    // The buddy drops in, bobs, blinks, and squashes when you press.
+    const body = '.hero .buddy__body';
+    gsap.from('.hero .buddy', { y: -400, duration: 1.3, ease: 'bounce.out', delay: 0.2 });
+    gsap.to('.buddy__body', { y: -14, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.buddy__shadow', { scale: 0.85, opacity: 0.5, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    const blink = () => { gsap.to('.eye', { scaleY: 0.1, duration: 0.08, yoyo: true, repeat: 1 }); gsap.delayedCall(gsap.utils.random(2, 5), blink); };
+    gsap.delayedCall(2, blink);
+    const squash = () => gsap.fromTo(body, { scaleX: 1.25, scaleY: 0.78 }, { scaleX: 1, scaleY: 1, duration: 0.9, ease: 'elastic.out(1, 0.3)' });
+    addEventListener('pointerdown', squash);
+
+    // Stickers land one by one and float.
+    gsap.from('.st', { scale: 0, rotation: 60, duration: 0.8, ease: 'back.out(2)', stagger: 0.09, delay: 0.9 });
+    gsap.utils.toArray<HTMLElement>('.st').forEach((s) => gsap.to(s, { rotation: gsap.utils.random(-7, 7), duration: gsap.utils.random(1.6, 3), ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+
+    // Service cards fly in tumbling.
+    gsap.from('.sc', { y: 160, rotation: () => gsap.utils.random(-20, 20), opacity: 0, duration: 1, ease: 'back.out(1.4)', stagger: 0.1,
+      scrollTrigger: { trigger: '.svc__grid', start: 'top 80%' } });
+
+    // Project cards stack: each one shrinks and dims as the next slides over it.
+    const cards = gsap.utils.toArray<HTMLElement>('.pc');
+    cards.forEach((c, i) => {
+      if (i === cards.length - 1) return;
+      gsap.to(c, { scale: 0.9 - (cards.length - i) * 0.01, filter: 'brightness(0.8)', ease: 'none',
+        scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 15%', scrub: true } });
+    });
+
+    gsap.from('.bub', { scale: 0.3, opacity: 0, transformOrigin: '80% 100%', duration: 0.8, ease: 'back.out(2)', stagger: 0.12,
+      scrollTrigger: { trigger: '.talk__grid', start: 'top 80%' } });
+    gsap.to('.big-btn--wobble', { rotation: 4, duration: 0.12, yoyo: true, repeat: 5, repeatDelay: 0.02, ease: 'sine.inOut',
+      repeatRefresh: true, scrollTrigger: { trigger: '.bye', start: 'top 60%', toggleActions: 'play none none none' } });
+    return () => removeEventListener('pointerdown', squash);
+  });
+
+  // Throwable stickers, desktop and touch alike.
+  mm.add(motionOK, () => {
+    const ds = Draggable.create('.st', { bounds: '.hero', inertia: true, edgeResistance: 0.7, zIndexBoost: true,
+      onPress() { gsap.to(this.target, { scale: 1.12, duration: 0.2 }); },
+      onRelease() { gsap.to(this.target, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.4)' }); } });
+    return () => ds.forEach((d) => d.kill());
+  });
+
+  addEventListener('load', () => ScrollTrigger.refresh());
+</script>
+
+<style is:global>
+  .db {
+    --bg: #fff1de; --ink: #17130e; --orange: #ff5a1f; --blue: #2f5bff; --pink: #ff9ccb; --lime: #c6f45a; --sky: #8fd3ff; --paper: #fffaf2;
+    --display: 'Reem Kufi Variable', system-ui, sans-serif; --body: 'Almarai', system-ui, sans-serif;
+    --pad: clamp(18px, 4.5vw, 64px);
+    background: var(--bg); color: var(--ink); font: 400 17px/1.8 var(--body); min-height: 100vh;
+  }
+  .db a { color: inherit; text-decoration: none; }
+  .db :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .db h1, .db h2, .db h3 { font-family: var(--display); font-weight: 700; letter-spacing: 0; margin: 0; }
+  .db h2 { font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1.25; margin-bottom: 0.7em; }
+
+  .db .top { position: fixed; inset-inline: 0; top: 0; z-index: 60; display: flex; justify-content: space-between; align-items: center; padding: 16px var(--pad); }
+  .db .logo { font: 700 30px/1 var(--display); position: relative; background: var(--paper); padding: 8px 18px 12px; border-radius: 999px; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .db .logo i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); margin-inline-start: 3px; }
+  .db .chip { background: var(--ink); color: var(--paper); padding: 10px 22px; border-radius: 999px; font-weight: 700; }
+
+  .db .hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 32px; padding: 110px var(--pad) 60px; }
+  .db .hero__text { position: relative; z-index: 2; display: grid; gap: 22px; justify-items: start; }
+  .db .hero h1 { font-size: clamp(3.4rem, 9vw, 8.5rem); line-height: 1.1; }
+  .db .hero h1 span { color: var(--orange); }
+  .db .hero p { font-size: clamp(1.1rem, 1.5vw, 1.35rem); max-width: 30ch; margin: 0; }
+  .db .big-btn { display: inline-block; background: var(--orange); color: var(--paper); font: 700 clamp(1.1rem, 1.5vw, 1.35rem)/1 var(--body); padding: 22px 36px; border-radius: 999px; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); transition: box-shadow 0.2s, translate 0.2s; }
+  .db .big-btn:hover { box-shadow: 1px 1px 0 var(--ink); translate: 4px 4px; }
+  .db .big-btn:active { box-shadow: 0 0 0 var(--ink); translate: 5px 5px; }
+
+  .db .buddy { position: relative; justify-self: center; width: min(36vw, 420px); aspect-ratio: 1; z-index: 1; }
+  .db .buddy__body { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a55, var(--orange) 60%); border: 4px solid var(--ink); box-shadow: inset -18px -22px 0 rgb(0 0 0 / 0.08); transform-origin: 50% 100%; }
+  .db .eye { position: absolute; top: 34%; width: 22%; aspect-ratio: 0.8; background: #fff; border: 4px solid var(--ink); border-radius: 50%; display: grid; place-items: center; transform-origin: 50% 50%; }
+  .db .eye:nth-child(1) { inset-inline-start: 24%; } .db .eye:nth-child(2) { inset-inline-end: 24%; }
+  .db .eye i { width: 46%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); box-shadow: inset 4px 4px 0 -1px #fff; }
+  .db .cheek { position: absolute; top: 60%; width: 14%; height: 7%; border-radius: 50%; background: var(--pink); opacity: 0.85; }
+  .db .cheek:nth-of-type(3) { inset-inline-start: 12%; } .db .cheek:nth-of-type(4) { inset-inline-end: 12%; }
+  .db .mouth { position: absolute; top: 62%; inset-inline-start: 50%; translate: 50% 0; width: 18%; height: 10%; border: 4px solid var(--ink); border-top: 0; border-radius: 0 0 999px 999px; }
+  .db .buddy__shadow { position: absolute; inset-inline: 18%; bottom: -9%; height: 7%; border-radius: 50%; background: rgb(23 19 14 / 0.16); }
+
+  .db .stickers { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .db .st { position: absolute; inset-inline-end: var(--x); top: var(--y); rotate: var(--r); pointer-events: auto; cursor: grab; touch-action: none; user-select: none;
+    font: 700 clamp(15px, 1.4vw, 20px)/1 var(--body); padding: 14px 22px; border-radius: 999px; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .db .st:active { cursor: grabbing; }
+  .db .st--blue { background: var(--blue); color: #fff; } .db .st--lime { background: var(--lime); } .db .st--pink { background: var(--pink); }
+  .db .st--ink { background: var(--ink); color: var(--paper); } .db .st--orange { background: var(--paper); }
+  .db .st--star { width: 74px; height: 74px; padding: 0; border: 0; box-shadow: none; border-radius: 0; background: var(--lime);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+  .db .bands { position: relative; height: clamp(180px, 22vw, 260px); margin-block: 20px; }
+  .db .bandx { position: absolute; inset-inline: -5%; top: 50%; padding: 18px 0; overflow: hidden; border-block: 3px solid var(--ink); direction: ltr; }
+  .db .bandx--a { background: var(--orange); color: var(--paper); rotate: -4deg; translate: 0 -60%; z-index: 2; }
+  .db .bandx--b { background: var(--blue); color: #fff; rotate: 3deg; translate: 0 -40%; }
+  .db .bandx__track { display: flex; width: max-content; }
+  .db .bandx span { font: 700 clamp(1.6rem, 3.4vw, 2.8rem)/1.2 var(--display); display: flex; align-items: center; gap: 0.7em; padding-inline: 0.35em; white-space: nowrap; }
+  .db .bandx span i { width: 0.7em; height: 0.7em; background: currentColor; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+  .db .svc, .db .stack, .db .talk, .db .bye { padding: clamp(70px, 12vh, 140px) var(--pad); }
+  .db .svc__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 22px; }
+  .db .sc { position: relative; display: grid; align-content: start; gap: 12px; padding: 30px 26px; border-radius: 28px; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); min-height: 340px; overflow: hidden; }
+  .db .sc::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.45), transparent 45%); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .db .sc:hover::after { opacity: 1; }
+  .db .sc:nth-child(odd) { rotate: -2deg; } .db .sc:nth-child(even) { rotate: 2deg; translate: 0 24px; }
+  .db .sc--orange { background: var(--orange); color: var(--paper); } .db .sc--blue { background: var(--blue); color: #fff; }
+  .db .sc--pink { background: var(--pink); } .db .sc--lime { background: var(--lime); }
+  .db .sc__n { font: 700 4.4rem/1 var(--display); opacity: 0.9; }
+  .db .sc h3 { font-size: 1.6rem; line-height: 1.35; }
+  .db .sc p { margin: 0; font-size: 15.5px; line-height: 1.75; }
+  .db .sc__out { margin-top: auto; font-weight: 700; font-size: 15px; background: rgb(255 255 255 / 0.35); padding: 8px 14px; border-radius: 14px; }
+
+  .db .pc { position: sticky; top: calc(90px + var(--i) * 14px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: center;
+    padding: clamp(22px, 3vw, 40px); margin-bottom: 40px; border-radius: 34px; border: 3px solid var(--ink); box-shadow: 0 8px 0 var(--ink); transform-origin: 50% 0; min-height: min(70vh, 560px); }
+  .db .pc--orange { background: var(--orange); color: var(--paper); } .db .pc--blue { background: var(--blue); color: #fff; }
+  .db .pc--pink { background: var(--pink); } .db .pc--lime { background: var(--lime); } .db .pc--sky { background: var(--sky); }
+  .db .pc__tag { display: inline-block; background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 14px; }
+  .db .pc h3 { font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.3; margin: 16px 0 10px; }
+  .db .pc p { margin: 0; font-size: 1.1rem; }
+  .db .pc figure { margin: 0; border-radius: 22px; overflow: hidden; border: 3px solid var(--ink); aspect-ratio: 16 / 11; background: var(--paper); }
+  .db .pc img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.6s; }
+  .db .pc:hover img { scale: 1.06; }
+  @media (max-width: 760px) { .db .hero, .db .pc { grid-template-columns: minmax(0, 1fr); } .db .buddy { width: 62vw; grid-row: 1; } }
+
+  .db .talk__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 30px 24px; }
+  .db .bub { position: relative; margin: 0; padding: 28px; border-radius: 30px; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+  .db .bub::after { content: ''; position: absolute; bottom: -22px; inset-inline-start: 36px; width: 30px; height: 22px; background: inherit; border: 3px solid var(--ink); border-top: 0; border-inline-start: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .db .bub:nth-child(even) { rotate: 1.5deg; } .db .bub:nth-child(odd) { rotate: -1.5deg; }
+  .db .bub--blue { background: var(--blue); color: #fff; } .db .bub--pink { background: var(--pink); } .db .bub--lime { background: var(--lime); }
+  .db .bub--sky { background: var(--sky); } .db .bub--orange { background: var(--orange); color: var(--paper); }
+  .db .bub blockquote { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.85; }
+  .db .bub figcaption { font-size: 14px; }
+
+  .db .bye { display: grid; justify-items: center; text-align: center; gap: 28px; padding-bottom: 160px; }
+  .db .bye h2 { max-width: 14ch; margin: 0; }
+  .db .buddy--sm { width: 150px; }
+</style>
