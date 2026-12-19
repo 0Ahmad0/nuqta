@@ -12,7 +12,8 @@ const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.or
 const services = (await getCollection('services')).sort(byOrder);
 const projects = (await getCollection('projects')).sort(byOrder).slice(0, 5);
 const voices = (await getCollection('testimonials')).sort(byOrder).slice(0, 4);
-const lead = (await getCollection('team')).sort(byOrder)[0].data;
+const team = (await getCollection('team')).sort(byOrder);
+const lead = team[0].data;
 const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
 const tones = ['orange', 'blue', 'pink', 'lime', 'sky'];
 const words = ['بالنقطة', 'بموعده', 'موثّق', 'مشروح', 'معك خطوة بخطوة'];
@@ -97,6 +98,25 @@ const ar = (n: number) => n.toLocaleString('ar-SA');
         </div>
       </section>
 
+      <section class="crew" id="team">
+        <h2 data-pop>مين بيمسك مشروعك؟</h2>
+        <div class="crew__grid">
+          {team.map((m, i) => (
+          <article class={`mate mate--${['orange', 'blue', 'lime'][i % 3]}`}>
+            <div class="face" aria-hidden="true"><span class="eye"><i></i></span><span class="eye"><i></i></span><span class="mouth"></span></div>
+            <h3>{m.data.name}</h3>
+            <p class="mate__r">{m.data.role}</p>
+            {m.data.country && <p class="mate__c">من {m.data.country}</p>}
+            <p class="mate__n">{m.data.pickerNote}</p>
+            <div class="mate__a">
+              <a class="mini-btn mini-btn--wa" href={waLink(m.data.whatsapp, greeting())}>واتساب</a>
+              {m.data.links.map((l) => <a class="mini-btn" href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}
+            </div>
+          </article>
+          ))}
+        </div>
+      </section>
+
       <section class="bye">
         <div class="buddy buddy--sm" aria-hidden="true">
           <div class="buddy__body"><span class="eye"><i></i></span><span class="eye"><i></i></span><span class="mouth"></span></div>
@@ -169,6 +189,8 @@ const ar = (n: number) => n.toLocaleString('ar-SA');
         scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 15%', scrub: true } });
     });
 
+    gsap.from('.mate', { y: 140, rotation: () => gsap.utils.random(-18, 18), opacity: 0, duration: 1, ease: 'back.out(1.5)', stagger: 0.12,
+      scrollTrigger: { trigger: '.crew__grid', start: 'top 80%' } });
     gsap.from('.bub', { scale: 0.3, opacity: 0, transformOrigin: '80% 100%', duration: 0.8, ease: 'back.out(2)', stagger: 0.12,
       scrollTrigger: { trigger: '.talk__grid', start: 'top 80%' } });
     gsap.to('.big-btn--wobble', { rotation: 4, duration: 0.12, yoyo: true, repeat: 5, repeatDelay: 0.02, ease: 'sine.inOut',
@@ -277,4 +299,21 @@ const ar = (n: number) => n.toLocaleString('ar-SA');
   .db .bye { display: grid; justify-items: center; text-align: center; gap: 28px; padding-bottom: 160px; }
   .db .bye h2 { max-width: 14ch; margin: 0; }
   .db .buddy--sm { width: 150px; }
+  .db .crew { padding: clamp(70px, 12vh, 140px) var(--pad); }
+  .db .crew__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 28px; }
+  .db .mate { display: grid; justify-items: start; align-content: start; gap: 6px; padding: 30px 28px; background: var(--paper); border: 3px solid var(--ink); border-radius: 30px; box-shadow: 6px 6px 0 var(--ink); transition: rotate 0.4s, translate 0.4s; }
+  .db .mate:nth-child(odd) { rotate: -1.5deg; } .db .mate:nth-child(even) { rotate: 1.5deg; translate: 0 22px; }
+  .db .mate:hover { rotate: 0deg; }
+  .db .face { position: relative; width: 112px; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: var(--c); margin-bottom: 14px; }
+  .db .face .eye, .db .face .mouth { border-width: 3px; }
+  .db .mate--orange { --c: var(--orange); } .db .mate--blue { --c: var(--blue); } .db .mate--lime { --c: var(--lime); }
+  .db .mate h3 { font-size: 1.8rem; line-height: 1.3; }
+  .db .mate p { margin: 0; }
+  .db .mate__r { font-weight: 700; }
+  .db .mate__c { background: var(--pink); border: 2.5px solid var(--ink); border-radius: 999px; padding: 2px 14px; font-weight: 700; font-size: 14px; }
+  .db .mate__n { font-size: 15px; color: #5c5348; }
+  .db .mate__a { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .db .mini-btn { border: 2.5px solid var(--ink); border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 15px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); transition: box-shadow 0.2s, translate 0.2s; }
+  .db .mini-btn:hover { box-shadow: 0 0 0 var(--ink); translate: 3px 3px; }
+  .db .mini-btn--wa { background: var(--orange); color: var(--paper); }
 </style>

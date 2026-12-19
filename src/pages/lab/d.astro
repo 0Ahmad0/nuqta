@@ -10,7 +10,8 @@ import { url } from '../../lib/url';
 const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
 const services = (await getCollection('services')).sort(byOrder);
 const projects = (await getCollection('projects')).sort(byOrder).slice(0, 6);
-const lead = (await getCollection('team')).sort(byOrder)[0].data;
+const team = (await getCollection('team')).sort(byOrder);
+const lead = team[0].data;
 const tag = { web: 'WEB', mobile: 'MOBILE', bot: 'BOT' } as const;
 const ar = (n: number) => n.toLocaleString('ar-SA');
 const log = [
@@ -78,6 +79,26 @@ const log = [
                 <h3>{p.data.title}</h3>
               </div>
             </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="crew" id="team">
+        <h2 class="morph">ثلاثة، وكل واحد يعرف دوره.</h2>
+        <div class="crew__grid">
+          {team.map((m, i) => (
+          <article class="mate">
+            <span class="mate__i" aria-hidden="true">{m.data.initials}</span>
+            <span class="mate__id scr" data-text={`0${i + 1} / ${m.id.toUpperCase()}`}>0{i + 1} / {m.id.toUpperCase()}</span>
+            <h3>{m.data.name}</h3>
+            <p class="mate__r">{m.data.role}</p>
+            {m.data.country && <p class="mate__c">من {m.data.country}</p>}
+            <p class="mate__n">{m.data.pickerNote}</p>
+            <div class="mate__a">
+              <a class="btn" href={waLink(m.data.whatsapp, greeting())}>واتساب</a>
+              {m.data.links.map((l) => <a class="lnk" href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}
+            </div>
+          </article>
           ))}
         </div>
       </section>
@@ -183,8 +204,9 @@ const log = [
     });
     gsap.from('.svc__i', { y: 60, opacity: 0, stagger: 0.08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.svc', start: 'top 80%' } });
     gsap.from('.wc', { y: 60, opacity: 0, stagger: 0.07, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.work__grid', start: 'top 80%' } });
+    gsap.from('.mate', { y: 60, opacity: 0, stagger: 0.1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.crew__grid', start: 'top 80%' } });
     // Labels decode on hover.
-    document.querySelectorAll<HTMLElement>('.wc').forEach((c) => {
+    document.querySelectorAll<HTMLElement>('.wc, .mate').forEach((c) => {
       const s = c.querySelector<HTMLElement>('.scr')!;
       c.addEventListener('pointerenter', () => gsap.to(s, { scrambleText: { text: s.dataset.text!, chars: '01#/<>_', speed: 0.6 }, duration: 0.8 }));
     });
@@ -271,4 +293,21 @@ const log = [
   .dd .end { min-height: 80svh; display: grid; align-content: center; justify-items: center; text-align: center; gap: 30px; padding-bottom: 160px; }
   .dd .end__h { font-size: clamp(4rem, 15vw, 14rem) !important; margin: 0 !important; }
   @media (prefers-reduced-motion: reduce) { .dd .wc::before, .dd .log li::after { animation: none; } }
+  .dd .crew { padding: clamp(90px, 14vh, 160px) var(--pad); }
+  .dd .crew__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+  @media (max-width: 860px) { .dd .crew__grid { grid-template-columns: minmax(0, 1fr); } }
+  .dd .mate { display: grid; align-content: start; gap: 6px; padding: 40px 32px 48px; border-inline-start: 1px solid var(--line); transition: background-color 0.4s; }
+  .dd .mate:first-child { border-inline-start: 0; }
+  .dd .mate:hover { background: var(--cell); }
+  .dd .mate__i { font: 800 clamp(6rem, 10vw, 9rem)/1 var(--dot); font-variation-settings: 'ELSH' 2; color: #4a4e57; transition: color 0.4s, font-variation-settings 0.6s; }
+  .dd .mate:hover .mate__i { color: var(--acc); font-variation-settings: 'ELSH' 12; }
+  .dd .mate__id { font: 500 18px/1 var(--dot); color: var(--acc); direction: ltr; text-align: end; margin-block: 6px 10px; }
+  .dd .mate h3 { font-size: 1.6rem; font-weight: 600; line-height: 1.35; }
+  .dd .mate p { margin: 0; }
+  .dd .mate__c { color: var(--acc); font-size: 15px; }
+  .dd .mate__n { color: var(--mute); font-size: 15px; }
+  .dd .mate__a { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
+  .dd .mate__a .btn { padding: 12px 22px; font-size: 15px; }
+  .dd .lnk { font: 500 19px/1.4 var(--dot); color: var(--mute); border-bottom: 1px solid var(--line); transition: color 0.3s, border-color 0.3s; }
+  .dd .lnk:hover { color: var(--ink); border-color: var(--acc); }
 </style>

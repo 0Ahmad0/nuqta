@@ -11,7 +11,8 @@ const services = (await getCollection('services')).sort(byOrder);
 const projects = (await getCollection('projects')).sort(byOrder);
 const [hero, ...rest] = projects;
 const voices = (await getCollection('testimonials')).sort(byOrder);
-const lead = (await getCollection('team')).sort(byOrder)[0].data;
+const team = (await getCollection('team')).sort(byOrder);
+const lead = team[0].data;
 const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
 const fan = projects.slice(1, 4);
 ---
@@ -21,7 +22,7 @@ const fan = projects.slice(1, 4);
 
     <header class="nav">
       <a class="logo" href="#top">نقطة<i></i></a>
-      <nav><a href="#services">الخدمات</a><a href="#work">الأعمال</a><a href="#voices">الآراء</a></nav>
+      <nav><a href="#services">الخدمات</a><a href="#work">الأعمال</a><a href="#voices">الآراء</a><a href="#team">الفريق</a></nav>
       <a class="nav__cta" href={waLink(lead.whatsapp, greeting())}>تواصل</a>
     </header>
 
@@ -94,6 +95,25 @@ const fan = projects.slice(1, 4);
         </div>
       </section>
 
+      <section class="crew" id="team">
+        <h2 data-split>ثلاثة، وكل واحد يعرف دوره.</h2>
+        <div class="crew__grid">
+          {team.map((m) => (
+          <article class="glass mate">
+            <span class="ava" aria-hidden="true"><span>{m.data.initials}</span></span>
+            <h3>{m.data.name}</h3>
+            <p class="mate__r">{m.data.role}</p>
+            {m.data.country && <p class="mate__c">من {m.data.country}</p>}
+            <p class="mate__n">{m.data.pickerNote}</p>
+            <div class="mate__a">
+              <a class="btn" href={waLink(m.data.whatsapp, greeting())}><span>واتساب</span></a>
+              {m.data.links.map((l) => <a class="btn btn--glass" href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}
+            </div>
+          </article>
+          ))}
+        </div>
+      </section>
+
       <section class="close">
         <div class="close__card">
           <h2 data-split>جاهز تبدأ؟</h2>
@@ -111,9 +131,10 @@ const fan = projects.slice(1, 4);
 
   smoothScroll();
   magnetic('.mag', 0.3);
-  tilt('.tile, .proj', 6);
+  tilt('.tile, .proj, .mate', 6);
   countUp('[data-count]');
   rise('.proj', 0.06);
+  rise('.mate', 0.1);
 
   mm.add(motionOK, () => {
     // Variable-weight reveal: words rise from hairline to bold.
@@ -276,4 +297,16 @@ const fan = projects.slice(1, 4);
   .dc .close h2 { margin: 0; font-size: clamp(2.6rem, 7vw, 6rem); }
   .dc .close p { margin: 0 0 10px; color: var(--mute); }
   @media (prefers-reduced-motion: reduce) { .dc .close__card::before { animation: none; } }
+  .dc .crew__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; }
+  .dc .mate { display: grid; justify-items: start; align-content: start; gap: 6px; padding: 34px 30px; border-radius: 28px; }
+  .dc .ava { width: 88px; aspect-ratio: 1; padding: 3px; border-radius: 50%; margin-bottom: 14px; background: conic-gradient(from var(--angle), #ff3d00, #ffc48a, #ff9eb1, #ff3d00); animation: dc-spin 6s linear infinite; }
+  .dc .ava span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--bg); color: var(--acc); font-size: 2.1rem; font-weight: 700; }
+  .dc .mate h3 { font-size: 1.55rem; line-height: 1.35; }
+  .dc .mate p { margin: 0; }
+  .dc .mate__r { font-weight: 500; }
+  .dc .mate__c { font-size: 14px; color: var(--acc); background: rgb(255 90 31 / 0.1); padding: 2px 12px; border-radius: 999px; }
+  .dc .mate__n { color: var(--mute); font-size: 15px; }
+  .dc .mate__a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .dc .mate__a .btn { padding: 11px 22px; font-size: 15px; }
+  @media (prefers-reduced-motion: reduce) { .dc .ava { animation: none; } }
 </style>
