@@ -61,9 +61,26 @@ const testimonials = defineCollection({
   }),
 });
 
+// Student projects shown on /lab/c. Entries with `placeholder: true` show only in `npm run dev`,
+// so an unfilled list never reaches the live site.
+const studentWorks = defineCollection({
+  loader: file('src/data/student-works.json'),
+  schema: z.object({
+    title: z.string().min(1),
+    student: z.string().optional(),
+    university: z.string().optional(),
+    summary: z.string().min(1).max(160),
+    tech: z.array(z.string()).default([]),
+    cover: z.object({ src: z.string().url(), alt: z.string().min(1) }).optional(),
+    link: z.object({ label: z.string().min(1), href: z.string().url() }).optional(),
+    placeholder: z.boolean().default(false),
+    order: z.number().int(),
+  }),
+});
+
 const faqs = defineCollection({
   loader: file('src/data/faqs.json'),
   schema: z.object({ question: z.string().min(1), answer: z.string().min(1), order: z.number().int() }),
 });
 
-export const collections = { team, services, projects, testimonials, faqs };
+export const collections = { team, services, projects, testimonials, faqs, studentWorks };

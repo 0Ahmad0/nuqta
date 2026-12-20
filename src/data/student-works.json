@@ -1,0 +1,32 @@
+[
+  {
+    "id": "placeholder-1",
+    "title": "اسم المشروع الطلابي",
+    "student": "اسم الطالب أو الفريق",
+    "university": "الجامعة",
+    "summary": "مكان مؤقت: سطر يشرح المشروع وش سوّينا فيه. استبدله بتفاصيل المنشور.",
+    "tech": ["Flutter", "Firebase"],
+    "placeholder": true,
+    "order": 1
+  },
+  {
+    "id": "placeholder-2",
+    "title": "اسم المشروع الطلابي",
+    "student": "اسم الطالب أو الفريق",
+    "university": "الجامعة",
+    "summary": "مكان مؤقت: سطر يشرح المشروع وش سوّينا فيه. استبدله بتفاصيل المنشور.",
+    "tech": ["Laravel", "MySQL"],
+    "placeholder": true,
+    "order": 2
+  },
+  {
+    "id": "placeholder-3",
+    "title": "اسم المشروع الطلابي",
+    "student": "اسم الطالب أو الفريق",
+    "university": "الجامعة",
+    "summary": "مكان مؤقت: سطر يشرح المشروع وش سوّينا فيه. استبدله بتفاصيل المنشور.",
+    "tech": ["Python", "AI"],
+    "placeholder": true,
+    "order": 3
+  }
+]

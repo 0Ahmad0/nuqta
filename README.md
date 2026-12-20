@@ -16,6 +16,8 @@ Use Node 22+. The page carries `noindex` until launch is decided.
 | What | Where |
 | --- | --- |
 | Projects, services, reviews, team, FAQ | `src/data/*.json`, validated by `src/content.config.ts` |
+| Student work on `/lab/c` | `src/data/student-works.json`. Entries with `"placeholder": true` show only in `npm run dev`, never in a build |
+| Reviewer flags | `public/flags/*.svg` (flag-icons, MIT), picked by country name in `src/lib/flags.ts` |
 | WhatsApp numbers and the order in the picker | `src/data/team.json` (`whatsapp`, `order`) |
 | Message templates | `src/lib/whatsapp.ts` |
 | Design tokens and rules | `src/styles/tokens.css`, `site.css`, `DESIGN.md` |
