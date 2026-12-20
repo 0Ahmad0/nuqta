@@ -622,5 +622,7 @@ const links = [
     .dc main > section:not(.hero) { padding-block: 52px; }
     .dc h2 { font-size: clamp(1.45rem, 6.4vw, 1.8rem); margin-bottom: 0.7em; }
     .dc .tile { min-height: 0; padding: 24px; }
+    /* The ring sits in the card's flow on phones, so it never covers the text. */
+    .dc .ring { position: static; width: 60px; justify-self: end; margin-top: 2px; }
   }
 </style>
