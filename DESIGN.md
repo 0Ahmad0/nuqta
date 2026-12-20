@@ -8,7 +8,10 @@ One design: light, warm and glassy. The home page is `src/pages/index.astro`, ea
 - **Type** is Readex Pro (variable). Arabic letter-spacing is always 0. Tech names go in `<bdi>`.
 - **Glass** cards are semi-opaque white with a hairline and a soft shadow. Only the nav and the mobile menu blur what is behind them.
 - **Reviews** show the reviewer's flag in the card's top corner (`public/flags`, picked by country name in `src/lib/flags.ts`).
-- **Contact**: every WhatsApp link goes to the Syrian (+963) number in `team.json` (`src/lib/contact.ts`).
+- **Contact**: every WhatsApp button goes to the Syrian (+963) number in `team.json` (`src/lib/contact.ts`). The footer also lists each team member's WhatsApp, in team order.
+- **Hero deck**: the front project card swipes away (drag, touch, tap, arrow keys) and goes to the back; it also turns on its own while on screen.
+- **Launch screen**: the logo's dot drops in and the screen lifts away, about 1.2s, once per tab session, never with reduced motion (`Site.astro`). Hero animations wait for it.
+- **Link previews**: `public/og.png` (1200×630) plus Open Graph and Twitter tags in `Site.astro`. Re-render it if the tagline changes.
 
 ## Motion rules
 

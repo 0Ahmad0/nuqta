@@ -16,11 +16,13 @@ const voices = (await getCollection('testimonials')).sort(byOrder);
 const team = (await getCollection('team')).sort(byOrder);
 // Placeholders show only in `npm run dev`; a production build hides them (and the section, if nothing real is left).
 const students = (await getCollection('studentWorks')).sort(byOrder).filter((s) => import.meta.env.DEV || !s.data.placeholder);
-// Every contact link goes to WhatsApp on the Syrian number.
+// Every contact button goes to WhatsApp on the Syrian number. The footer also lists each team member's WhatsApp.
 const wa = await contactNumber();
+// +963954872922 → +963 954 872 922, easier to read.
+const spaced = (n: string) => `${n.slice(0, 4)} ${n.slice(4).replace(/(\d{3})(?=\d)/g, '$1 ')}`;
 const ahmad = team.find((m) => m.id === 'ahmad')?.data;
 const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
-const fan = projects.slice(1, 4);
+const deck = projects.slice(1, 5);
 const year = new Date().getFullYear();
 const links = [
   ['#services', 'الخدمات'],
@@ -55,11 +57,12 @@ const links = [
           <a class="btn mag" href={waLink(wa, greeting())}><span>كلّمنا على واتساب</span></a>
           <a class="btn btn--glass" href="#work">شوف الأعمال</a>
         </div>
-        <div class="fan" aria-hidden="true">
-          {fan.map((p, i) => (
-            <figure class="fan__card" style={`--i: ${i - 1}`}><img src={p.data.cover.src} alt="" width="640" height="400" decoding="async" fetchpriority={i === 1 ? 'high' : 'low'} /></figure>
+        <div class="deck" tabindex="0" role="group" aria-roledescription="مجموعة صور" aria-label="لقطات من الأعمال، اسحب أو استخدم الأسهم للتالي">
+          {deck.map((p, i) => (
+            <figure class="deck__card" style={`--k: ${i}`}><img src={p.data.cover.src} alt={p.data.cover.alt} width="960" height="600" decoding="async" draggable="false" fetchpriority={i === 0 ? 'high' : 'low'} /></figure>
           ))}
         </div>
+        <div class="deck__dots" aria-hidden="true">{deck.map((_, i) => <i class={i === 0 ? 'on' : undefined}></i>)}</div>
       </section>
 
       <section class="bento" id="services">
@@ -83,7 +86,7 @@ const links = [
 
       <section class="zoom" id="work">
         <div class="zoom__pin">
-          <figure class="zoom__media"><img src={hero.data.cover.src} alt={hero.data.cover.alt} width="1280" height="800" loading="lazy" decoding="async" /></figure>
+          <figure class="zoom__media"><img src={hero.data.cover.src} alt={hero.data.cover.alt} width="960" height="462" loading="lazy" decoding="async" /></figure>
           <div class="zoom__cap">
             <span>{kind[hero.data.category]}</span>
             <h2>{hero.data.title}</h2>
@@ -162,7 +165,6 @@ const links = [
             <span class="ava" data-spin aria-hidden="true"><span>{m.data.initials}</span></span>
             <h3>{m.data.name}</h3>
             <p class="mate__r">{m.data.role}</p>
-            {m.data.country && <p class="mate__c">من {m.data.country}</p>}
             <p class="mate__n">{m.data.pickerNote}</p>
             <div class="mate__a">
               {m.data.whatsapp === wa && <a class="btn" href={waLink(wa, greeting())}><span>واتساب</span></a>}
@@ -184,25 +186,31 @@ const links = [
 
     <footer class="foot">
       <div class="foot__in glass">
-        <div class="foot__brand">
-          <a class="logo" href="#top">نقطة<i></i></a>
-          <p>نخطط معك، نراجع، ونبني مشروعك الجامعي موثّقًا وبموعد مكتوب.</p>
+        <div class="foot__head">
+          <div class="foot__brand">
+            <a class="logo" href="#top">نقطة<i></i></a>
+            <p>نخطط معك، نراجع، ونبني مشروعك الجامعي موثّقًا وبموعد مكتوب.</p>
+          </div>
           <a class="btn" href={waLink(wa, greeting())}><span>كلّمنا على واتساب</span></a>
         </div>
-        <nav class="foot__col" aria-label="روابط الموقع">
-          <h3>الموقع</h3>
-          {links.map(([h, t]) => <a href={h}>{t}</a>)}
-        </nav>
-        <div class="foot__col">
-          <h3>تواصل</h3>
-          <a href={waLink(wa, greeting())}>واتساب <small><bdi>{wa}</bdi></small></a>
-        </div>
-        {ahmad && ahmad.links.length > 0 && (
+        <div class="foot__cols">
+          <nav class="foot__col" aria-label="روابط الموقع">
+            <h3>الموقع</h3>
+            <div class="foot__links">{links.map(([h, t]) => <a href={h}>{t}</a>)}</div>
+          </nav>
           <div class="foot__col">
-            <h3>أحمد على</h3>
-            {ahmad.links.map((l) => <a href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}
+            <h3>واتساب</h3>
+            {team.map((m) => (
+              <a class="foot__wa" href={waLink(m.data.whatsapp, greeting())}><span>{m.data.name.split(' ')[0]}</span><bdi>{spaced(m.data.whatsapp)}</bdi></a>
+            ))}
           </div>
-        )}
+          {ahmad && ahmad.links.length > 0 && (
+            <div class="foot__col">
+              <h3>حسابات أحمد</h3>
+              <div class="foot__chips">{ahmad.links.map((l) => <a href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}</div>
+            </div>
+          )}
+        </div>
       </div>
       <div class="foot__bar">
         <span>© {year} نقطة. كل الحقوق محفوظة.</span>
@@ -221,6 +229,8 @@ const links = [
   ScrollTrigger.config({ ignoreMobileResize: true });
 
   smoothScroll(0);
+  // Seconds the launch screen covers the page on a first visit; the hero waits for it.
+  const sp = document.documentElement.classList.contains('sp') ? 0.9 : 0;
   magnetic('.mag', 0.3);
   tilt('.tile, .proj, .mate, .sw', 6);
   countUp('[data-count]');
@@ -245,26 +255,26 @@ const links = [
       SplitText.create(el, { type: 'words', autoSplit: true, onSplit: (self) => {
         gsap.set(el, { visibility: 'visible' });
         return gsap.from(self.words, { fontWeight: 160, opacity: 0, y: 40, ...(blur ? { filter: 'blur(10px)' } : {}), duration: 1.4, ease: 'expo.out', stagger: 0.09,
-          delay: i === 0 ? 0.2 : 0, scrollTrigger: i === 0 ? undefined : { trigger: el, start: 'top 85%' }, clearProps: 'filter' });
+          delay: i === 0 ? 0.2 + sp : 0, scrollTrigger: i === 0 ? undefined : { trigger: el, start: 'top 85%' }, clearProps: 'filter' });
       } });
     });
-    gsap.from('.hero [data-fade]', { y: 24, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, delay: 0.8 });
-    gsap.from('.fan__card', { y: 200, opacity: 0, duration: 1.6, ease: 'expo.out', stagger: 0.1, delay: 0.5 });
+    gsap.from('.hero [data-fade]', { y: 24, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, delay: 0.8 + sp });
+    gsap.from('.deck', { y: 160, opacity: 0, duration: 1.6, ease: 'expo.out', delay: 0.5 + sp });
 
     gsap.to('.nav', { '--shrink': 1, scrollTrigger: { start: 80, end: 81, toggleActions: 'play none none reverse' }, duration: 0.4 });
     gsap.from('.tile', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: '.bento__grid', start: 'top 80%' } });
     gsap.from('.ring__v', { strokeDashoffset: 327, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.ring', start: 'top 85%' } });
     gsap.from('.ticks li', { scaleY: 0, transformOrigin: 'bottom', stagger: 0.12, duration: 0.6, ease: 'back.out(2)', scrollTrigger: { trigger: '.ticks', start: 'top 85%' } });
 
-    // The first project opens from a card to the whole screen.
+  });
+
+  mm.add(`${motionOK} and ${wide}`, () => {
+    // The first project opens from a card to the whole screen (wide screens; phones show it as a card).
     const tl = gsap.timeline({ scrollTrigger: { trigger: '.zoom__pin', start: 'top top', end: '+=140%', pin: true, scrub: 1, invalidateOnRefresh: true } });
     // Scale (compositor only) instead of clip-path, which repainted the full-screen image every frame.
     tl.fromTo('.zoom__media', { scale: 0.52, borderRadius: 32 }, { scale: 1, borderRadius: 0, ease: 'none' })
       .fromTo('.zoom__media img', { scale: 1.25 }, { scale: 1, ease: 'none' }, 0)
       .from('.zoom__cap > *', { y: 40, opacity: 0, stagger: 0.05, duration: 0.3 }, 0.65);
-  });
-
-  mm.add(`${motionOK} and ${wide}`, () => {
     // Two columns of reviews scroll in opposite directions, and pause when out of view.
     // Phones get a swipe rail instead (CSS), which shows every review.
     const loops = gsap.utils.toArray<HTMLElement>('.col').map((c) => {
@@ -274,17 +284,68 @@ const links = [
     ScrollTrigger.create({ trigger: '.cols', start: 'top bottom', end: 'bottom top', onToggle: (s) => loops.forEach((l) => (s.isActive ? l.play() : l.pause())) });
   });
 
-  mm.add(`${motionOK} and ${finePointer}`, () => {
-    // Fan cards lean with the pointer.
-    const items = gsap.utils.toArray<HTMLElement>('.fan__card').map((el, i) => ({
-      x: gsap.quickTo(el, 'x', { duration: 1, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1, ease: 'power3' }), d: (i + 1) * 14 }));
-    const move = (e: PointerEvent) => {
-      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-      items.forEach((it) => { it.x(nx * it.d); it.y(ny * it.d); });
+  // Hero deck: drag or swipe the front card away (or tap it, or use the arrow keys); it slides to the back.
+  // It also turns on its own every few seconds while on screen, and waits after you touch it.
+  const deckEl = document.querySelector<HTMLElement>('.deck');
+  if (deckEl) {
+    const cards = gsap.utils.toArray<HTMLElement>('.deck__card', deckEl);
+    const dots = gsap.utils.toArray<HTMLElement>('.deck__dots i');
+    const calm = !matchMedia(motionOK).matches;
+    let order = cards.map((_, i) => i);
+    const pose = (k: number) => ({ x: 0, y: Math.min(k, 2) * -16, rotation: [0, -7, 7][k] ?? 0, scale: 1 - Math.min(k, 3) * 0.06, opacity: k > 2 ? 0 : 1, zIndex: cards.length - k });
+    const lay = (d = 0.8, ease = 'expo.out') => {
+      order.forEach((c, k) => gsap.to(cards[c], { ...pose(k), duration: calm ? 0 : d, ease, overwrite: 'auto' }));
+      dots.forEach((el, i) => el.classList.toggle('on', i === order[0]));
     };
-    addEventListener('pointermove', move, { passive: true });
-    return () => removeEventListener('pointermove', move);
-  });
+    order.forEach((c, k) => gsap.set(cards[c], pose(k)));
+    deckEl.classList.add('is-live');
+
+    let busy = false;
+    const next = (dir: number) => {
+      if (busy) return;
+      busy = true;
+      const top = cards[order[0]];
+      order = [...order.slice(1), order[0]];
+      gsap.to(top, { x: dir * top.offsetWidth * 1.05, y: -30, rotation: dir * 16, duration: calm ? 0 : 0.38, ease: 'power2.in', overwrite: 'auto',
+        onComplete: () => { gsap.set(top, { zIndex: 0 }); lay(); busy = false; } });
+      // The card behind rises while the front one leaves.
+      if (!calm) gsap.to(cards[order[0]], { ...pose(0), zIndex: cards.length - 1, duration: 0.6, ease: 'expo.out', overwrite: 'auto' });
+    };
+
+    let x0 = 0, dx = 0, t0 = 0, down = false, idle = 0;
+    const hold = () => { idle = performance.now() + 6000; };
+    deckEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || busy) return;
+      down = true; x0 = e.clientX; dx = 0; t0 = performance.now(); hold();
+      deckEl.setPointerCapture(e.pointerId);
+    });
+    deckEl.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      dx = e.clientX - x0;
+      gsap.set(cards[order[0]], { x: dx, rotation: dx * 0.05 });
+    });
+    deckEl.addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false; hold();
+      const top = cards[order[0]], fast = Math.abs(dx) / (performance.now() - t0) > 0.5;
+      if (Math.abs(dx) > top.offsetWidth * 0.22 || (Math.abs(dx) > 30 && fast)) next(Math.sign(dx));
+      else if (Math.abs(dx) < 6 && performance.now() - t0 < 350) next(-1);
+      else lay(0.9, 'elastic.out(1, 0.6)');
+    });
+    // The browser took the gesture (a vertical scroll): put the card back.
+    deckEl.addEventListener('pointercancel', () => { if (down) { down = false; lay(); } });
+    deckEl.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); hold(); next(e.key === 'ArrowLeft' ? -1 : 1); }
+    });
+
+    if (!calm) {
+      let seen = false;
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(deckEl);
+      deckEl.addEventListener('pointerenter', hold);
+      setInterval(() => { if (seen && !down && !document.hidden && performance.now() > idle) next(-1); }, 3800);
+      idle = performance.now() + 2500 + sp * 1000;
+    }
+  }
 
   addEventListener('load', () => ScrollTrigger.refresh());
 </script>
@@ -301,7 +362,9 @@ const links = [
     position: relative; isolation: isolate; background: var(--bg); color: var(--ink); font: 300 17px/1.8 var(--font); min-height: 100vh;
     -webkit-tap-highlight-color: transparent; text-size-adjust: 100%;
   }
-  @media (max-width: 760px) { .dc { font-size: 16px; } }
+  @media (max-width: 760px) {
+    .dc { font-size: 16px; }
+  }
   .dc a { color: inherit; text-decoration: none; }
   .dc :focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; }
   .dc h1, .dc h2, .dc h3 { font-weight: 600; letter-spacing: 0; margin: 0; overflow-wrap: break-word; }
@@ -323,8 +386,8 @@ const links = [
   .dc .glass { background: var(--glass);
     border: 1px solid var(--glass-line); box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 20px 50px -20px rgb(80 40 10 / 0.25); }
 
-  .dc .nav { position: fixed; top: max(14px, env(safe-area-inset-top)); inset-inline: 0; margin-inline: auto; z-index: 50; display: flex; align-items: center; gap: clamp(12px, 3vw, 40px);
-    padding: 7px; padding-inline-start: 22px; border-radius: 999px; width: min(calc(100% - 24px), 820px);
+  .dc .nav { box-sizing: border-box; position: fixed; top: calc(env(safe-area-inset-top) + clamp(12px, 2vw, 16px)); inset-inline: 0; margin-inline: auto; z-index: 50; display: flex; align-items: center; gap: clamp(12px, 3vw, 40px);
+    padding: 7px; padding-inline-start: 22px; border-radius: 999px; width: min(calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)), 820px);
     justify-content: space-between; background: rgb(255 255 255 / calc(0.45 + var(--shrink) * 0.3)); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
     border: 1px solid var(--glass-line); box-shadow: 0 10px 30px -18px rgb(80 40 10 / calc(var(--shrink) * 0.5)); }
   .dc .logo { font-weight: 700; font-size: 22px; line-height: 1; }
@@ -364,15 +427,24 @@ const links = [
   .dc .btn span { position: relative; }
   .dc .btn--glass { background: var(--glass); color: var(--ink); border: 1px solid var(--glass-line); }
   .dc .btn--glass::before { display: none; }
-  .dc .fan { position: relative; height: clamp(190px, 28vw, 360px); width: min(100%, 900px); margin-top: 20px; }
-  .dc .fan__card { position: absolute; inset-inline: 0; top: 0; width: clamp(200px, 32vw, 440px); aspect-ratio: 16 / 10; margin: 0 auto;
-    rotate: calc(var(--i) * 8deg); transform-origin: 50% 140%; border-radius: 20px; overflow: hidden; border: 6px solid rgb(255 255 255 / 0.75); box-shadow: 0 30px 60px -20px rgb(60 30 10 / 0.35); background: #fff; }
-  .dc .fan__card:nth-child(2) { z-index: 2; }
-  .dc .fan__card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Hero deck: the front card swipes away (drag, touch, tap or arrow keys) and goes to the back. */
+  .dc .deck { position: relative; display: grid; place-items: center; width: 100%; margin-top: 26px; padding-block: 34px 6px; outline-offset: 8px;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .dc .deck:active { cursor: grabbing; }
+  .dc .deck__card { grid-area: 1 / 1; width: clamp(250px, 82vw, 460px); aspect-ratio: 16 / 10; margin: 0; border-radius: 20px; overflow: hidden;
+    border: 6px solid rgb(255 255 255 / 0.8); box-shadow: 0 30px 60px -22px rgb(60 30 10 / 0.38); background: #fff; will-change: transform;
+    z-index: calc(10 - var(--k)); transform: translateY(calc(min(var(--k), 2) * -16px)) scale(calc(1 - min(var(--k), 3) * 0.06)); }
+  .dc .deck__card:nth-child(2) { rotate: -7deg; } .dc .deck__card:nth-child(3) { rotate: 7deg; } .dc .deck__card:nth-child(n + 4) { opacity: 0; }
+  .dc .deck.is-live .deck__card { rotate: none; opacity: 1; }
+  .dc .deck__card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .dc .deck__dots { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+  .dc .deck__dots i { width: 8px; height: 8px; border-radius: 999px; background: rgb(20 18 16 / 0.18); transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.4s; }
+  .dc .deck__dots i.on { width: 26px; background: var(--acc); }
+  @media (min-width: 1024px) { .dc .deck__card { width: clamp(560px, 50vw, 720px); border-width: 8px; border-radius: 26px; } }
   @media (max-width: 760px) {
-    .dc .hero { padding-top: 116px !important; gap: 20px; min-height: 92svh; }
+    .dc .hero { padding-top: 104px !important; padding-bottom: 28px !important; gap: 18px; min-height: 0; }
     .dc .hero__cta { width: 100%; } .dc .hero__cta .btn { flex: 1 1 200px; justify-content: center; }
-    .dc .fan__card { rotate: calc(var(--i) * 6deg); border-width: 4px; border-radius: 16px; }
+    .dc .deck__card { border-width: 4px; border-radius: 16px; }
   }
 
   .dc .bento__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
@@ -410,7 +482,19 @@ const links = [
   .dc .zoom__cap h2 { margin: 0; font-size: clamp(2rem, 5vw, 4.4rem); }
   .dc .zoom__cap p { margin: 0; opacity: 0.88; }
   .dc .zoom__cap .btn--glass { background: rgb(255 255 255 / 0.18); color: #fff; border-color: rgb(255 255 255 / 0.4); }
-  @media (max-width: 760px) { .dc .zoom__pin { height: 100lvh; } .dc .zoom__cap { bottom: 96px; } }
+  /* Phones: the screenshot is wide, so a full-screen crop blew up a sliver of it. Show it whole in a card, caption below. */
+  @media (max-width: 760px) {
+    .dc .zoom { padding: 52px var(--pad) !important; }
+    .dc .zoom__pin { height: auto; display: grid; gap: 18px; overflow: visible; }
+    .dc .zoom__media { position: relative; inset: auto; aspect-ratio: 960 / 462; border-radius: 20px; border: 4px solid rgb(255 255 255 / 0.85); box-shadow: 0 24px 50px -24px rgb(60 30 10 / 0.4); background: #fff; }
+    .dc .zoom__media img { object-fit: contain; }
+    .dc .zoom__media::after { display: none; }
+    .dc .zoom__cap { position: static; color: var(--ink); max-width: none; }
+    .dc .zoom__cap span { color: var(--acc); font-weight: 500; }
+    .dc .zoom__cap h2 { font-size: clamp(1.6rem, 7vw, 2rem); }
+    .dc .zoom__cap p { color: var(--mute); opacity: 1; }
+    .dc .zoom__cap .btn--glass { background: var(--glass); color: var(--ink); border-color: var(--glass-line); }
+  }
 
   .dc .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
   .dc .proj { display: grid; gap: 8px; padding: 12px 12px 20px; border-radius: 26px; }
@@ -493,7 +577,6 @@ const links = [
   .dc .mate h3 { font-size: 1.5rem; line-height: 1.35; }
   .dc .mate p { margin: 0; }
   .dc .mate__r { font-weight: 500; }
-  .dc .mate__c { font-size: 14px; color: var(--acc); background: rgb(255 90 31 / 0.1); padding: 2px 12px; border-radius: 999px; }
   .dc .mate__n { color: var(--mute); font-size: 15px; }
   .dc .mate__a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .dc .mate__a .btn { min-height: 44px; padding: 10px 20px; font-size: 15px; }
@@ -502,20 +585,42 @@ const links = [
 
   /* Footer */
   .dc .foot { max-width: var(--max); margin-inline: auto; padding: 0 var(--pad) calc(88px + env(safe-area-inset-bottom)); position: relative; overflow: hidden; }
-  .dc .foot__in { display: grid; grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); padding: clamp(28px, 4vw, 52px); border-radius: clamp(26px, 3vw, 36px); }
-  .dc .foot__brand { display: grid; align-content: start; justify-items: start; gap: 14px; }
-  .dc .foot__brand p { margin: 0; color: var(--mute); max-width: 32ch; font-size: 15.5px; }
-  .dc .foot__col { display: grid; align-content: start; gap: 2px; }
-  .dc .foot__col h3 { font-size: 14px; font-weight: 500; color: var(--mute); margin-bottom: 8px; }
-  .dc .foot__col a { padding-block: 7px; font-weight: 400; width: fit-content; transition: color 0.2s; }
-  .dc .foot__col a:hover { color: var(--acc); }
-  .dc .foot__col small { color: var(--mute); font-size: 12.5px; margin-inline-start: 4px; }
+  .dc .foot__in { display: grid; gap: clamp(26px, 3.4vw, 40px); padding: clamp(26px, 4vw, 52px); border-radius: clamp(26px, 3vw, 36px); }
+  .dc .foot__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 22px 40px;
+    padding-bottom: clamp(24px, 3.4vw, 40px); border-bottom: 1px solid rgb(20 18 16 / 0.08); }
+  .dc .foot__brand { display: grid; gap: 14px; }
+  .dc .foot__brand p { margin: 0; max-width: 30ch; font-size: clamp(1.15rem, 2.1vw, 1.7rem); font-weight: 400; line-height: 1.55; color: var(--ink); }
+  .dc .foot__cols { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: clamp(26px, 4vw, 56px); }
+  .dc .foot__col { display: grid; align-content: start; gap: 8px; }
+  .dc .foot__col h3 { font-size: 13px; font-weight: 500; color: var(--mute); margin-bottom: 6px; }
+  .dc .foot__links { display: grid; gap: 2px; }
+  .dc .foot__links a { padding-block: 6px; width: fit-content; transition: color 0.2s; }
+  .dc .foot__links a:hover { color: var(--acc); }
+  .dc .foot__wa { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 16px;
+    background: rgb(255 255 255 / 0.55); border: 1px solid var(--glass-line); transition: border-color 0.2s, color 0.2s; }
+  .dc .foot__wa span { font-weight: 500; }
+  .dc .foot__wa bdi { color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .dc .foot__wa:hover { border-color: rgb(255 90 31 / 0.45); color: var(--acc); }
+  .dc .foot__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dc .foot__chips a { padding: 8px 16px; border-radius: 999px; border: 1px solid rgb(20 18 16 / 0.12); font-size: 15px; transition: border-color 0.2s, color 0.2s; }
+  .dc .foot__chips a:hover { border-color: var(--acc); color: var(--acc); }
   .dc .foot__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 22px 6px 0; font-size: 14px; color: var(--mute); }
   .dc .foot__top { display: inline-flex; gap: 6px; align-items: center; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--glass-line); background: var(--glass); color: var(--ink); }
   .dc .foot__top:hover { color: var(--acc); }
   .dc .foot__word { margin: clamp(10px, 3vw, 30px) 0 0; text-align: center; font-weight: 700; line-height: 0.9; font-size: clamp(6rem, 26vw, 22rem);
     background: linear-gradient(180deg, rgb(20 18 16 / 0.1), rgb(20 18 16 / 0.02)); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; pointer-events: none; }
   .dc .foot__word i { display: inline-block; width: 0.12em; height: 0.12em; border-radius: 50%; background: var(--acc); opacity: 0.6; margin-inline-start: 0.04em; vertical-align: 0.08em; }
-  @media (max-width: 960px) { .dc .foot__in { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dc .foot__brand { grid-column: 1 / -1; } }
-  @media (max-width: 420px) { .dc .foot__in { grid-template-columns: minmax(0, 1fr); } .dc .foot__bar { justify-content: center; text-align: center; } }
+  @media (max-width: 960px) { .dc .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dc .foot__cols > :nth-child(2) { grid-row: span 2; } }
+  @media (max-width: 760px) {
+    .dc .foot__head { flex-direction: column; align-items: stretch; } .dc .foot__head .btn { justify-content: center; }
+    .dc .foot__cols { grid-template-columns: minmax(0, 1fr); } .dc .foot__cols > :nth-child(2) { grid-row: auto; order: -1; }
+    .dc .foot__links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+    .dc .foot__bar { justify-content: center; text-align: center; }
+  }
+  /* Phones: tighter gaps between sections, and section headings sized for a small screen. Last, so it wins. */
+  @media (max-width: 760px) {
+    .dc main > section:not(.hero) { padding-block: 52px; }
+    .dc h2 { font-size: clamp(1.45rem, 6.4vw, 1.8rem); margin-bottom: 0.7em; }
+    .dc .tile { min-height: 0; padding: 24px; }
+  }
 </style>

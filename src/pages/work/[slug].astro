@@ -17,7 +17,7 @@ const { title, summary, body, features, tech, cover, links, category } = project
 const wa = await contactNumber();
 const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
 ---
-<Site title={`${title} | نُقطة`}>
+<Site title={`${title} | نُقطة`} description={project.data.summary}>
   <div class="pd pd--c">
     <div class="pd__mesh" aria-hidden="true"><i></i><i></i><i></i></div>
 
@@ -78,10 +78,11 @@ const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
   ScrollTrigger.config({ ignoreMobileResize: true });
   smoothScroll(0);
   magnetic('.pd__btn', 0.3);
-  revealWords('.pd__title', { delay: 0.2 });
+  const sp = document.documentElement.classList.contains('sp') ? 0.9 : 0;
+  revealWords('.pd__title', { delay: 0.2 + sp });
 
   mm.add(motionOK, () => {
-    gsap.from('[data-in]', { y: 24, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.5 });
+    gsap.from('[data-in]', { y: 24, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.5 + sp });
     // The screenshot grows into its frame, then drifts slower than the page. Transforms only.
     gsap.fromTo('.pd__frame', { scale: 0.86 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.pd__shot', start: 'top 90%', end: 'top 25%', scrub: 1 } });
     gsap.fromTo('.pd__frame img', { yPercent: -6, scale: 1.14 }, { yPercent: 6, scale: 1.14, ease: 'none',
