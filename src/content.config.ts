@@ -78,9 +78,5 @@ const studentWorks = defineCollection({
   }),
 });
 
-const faqs = defineCollection({
-  loader: file('src/data/faqs.json'),
-  schema: z.object({ question: z.string().min(1), answer: z.string().min(1), order: z.number().int() }),
-});
 
-export const collections = { team, services, projects, testimonials, faqs, studentWorks };
+export const collections = { team, services, projects, testimonials, studentWorks };

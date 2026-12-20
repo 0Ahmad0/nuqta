@@ -1,32 +1,83 @@
 [
   {
-    "id": "placeholder-1",
-    "title": "اسم المشروع الطلابي",
-    "student": "اسم الطالب أو الفريق",
-    "university": "الجامعة",
-    "summary": "مكان مؤقت: سطر يشرح المشروع وش سوّينا فيه. استبدله بتفاصيل المنشور.",
-    "tech": ["Flutter", "Firebase"],
-    "placeholder": true,
+    "id": "pinkey",
+    "title": "Pinkey",
+    "summary": "تطبيق لتعليم قيادة السيارات للنساء: دورات واشتراك، دفع إلكتروني ومحفظة، ومحادثة مع المدربة.",
+    "tech": ["Flutter"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/676bcee1b883a/1704208566015.jpg", "alt": "شاشات تطبيق Pinkey" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/2572634-pinkey-تطبيق-لتعليم-قيادة-السيارات-الخاص-بالنساء" },
     "order": 1
   },
   {
-    "id": "placeholder-2",
-    "title": "اسم المشروع الطلابي",
-    "student": "اسم الطالب أو الفريق",
-    "university": "الجامعة",
-    "summary": "مكان مؤقت: سطر يشرح المشروع وش سوّينا فيه. استبدله بتفاصيل المنشور.",
-    "tech": ["Laravel", "MySQL"],
-    "placeholder": true,
+    "id": "soon",
+    "title": "صَون",
+    "summary": "تطبيق إدارة وأتمتة لجامعة بخمسة أنواع حسابات، بلاغات وشكاوى، فواتير دورية، ومخططات لنسبة الإنجاز.",
+    "tech": ["Flutter"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/642bd6bdcf57e/1678603052745.jpeg", "alt": "شاشات تطبيق صَون" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/1332154-تطبيق-صون-تطبيق-إدارة-واتمتة-لجامعة" },
     "order": 2
   },
   {
-    "id": "placeholder-3",
-    "title": "اسم المشروع الطلابي",
-    "student": "اسم الطالب أو الفريق",
-    "university": "الجامعة",
-    "summary": "مكان مؤقت: سطر يشرح المشروع وش سوّينا فيه. استبدله بتفاصيل المنشور.",
-    "tech": ["Python", "AI"],
-    "placeholder": true,
+    "id": "ihtiwa",
+    "title": "احتواء",
+    "summary": "تطبيق للصحة النفسية: اختبار أولي، جلسات مع أخصائيين، وغرف دعم لمن يمرّون بالتجربة نفسها.",
+    "tech": ["Flutter"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/642bd5168856c/1678429318827.jpeg", "alt": "شاشات تطبيق احتواء" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/1332145-تطبيق-احتواء-تطبيق-مختص-بالأمراض-النفسية-ووضع-خطة-علاجية-شاملة" },
     "order": 3
+  },
+  {
+    "id": "order-book",
+    "title": "Order Book",
+    "summary": "حجز طاولات المطاعم والمقاهي، الطلب من المنيو بمسح QR، ومتابعة الطلب حتى التسليم.",
+    "tech": ["Flutter"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/642bda4b53571/1679177782044.jpeg", "alt": "شاشات تطبيق Order Book" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/1332182-تطبيق-order-book-تطبيق-لإدارة-حجوزات-المطاعم-والمقاهي-ومتابعة-طلب-الحجز-بشكل-كامل" },
+    "order": 4
+  },
+  {
+    "id": "atharna",
+    "title": "آثارنا",
+    "summary": "استكشاف المواقع الأثرية على الخريطة، مع إضافة مواقع جديدة يراجعها مختصون قبل نشرها.",
+    "tech": ["Flutter", "Dart"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/642bdbadc9205/1679382971783.jpeg", "alt": "شاشات تطبيق آثارنا" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/1332192-تطبيق-آثارنا-تطبيق-لاستكشاف-ومعرفة-المواقع-الأثرية" },
+    "order": 5
+  },
+  {
+    "id": "gluconote",
+    "title": "GlucoNote",
+    "summary": "متابعة مرضى السكري: جدولة الدواء والتمارين والأكل الصحي، ومخطط لمستوى السكر عبر الأيام.",
+    "tech": ["Flutter"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/642bd82eef251/1678991091763.jpeg", "alt": "شاشات تطبيق GlucoNote" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/1332166-تطبيق-gluconote-تطبيق-مختص-بمتابعة-مرضى-السكري" },
+    "order": 6
+  },
+  {
+    "id": "musaned",
+    "title": "مساند",
+    "summary": "استشارات قانونية من الحجز حتى الختام: مواعيد مع المحامي، محادثة، ودعم العربية والإنجليزية.",
+    "tech": ["Flutter"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/642bd0af59c26/1677966750771.jpeg", "alt": "شاشات تطبيق مساند" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/1332125-تطبيق-مساند-تطبيق-يختص-بالاستشارات-القانونية-ومتابعة-الاستشارة-من-البداية-إلى-النهاية" },
+    "order": 7
+  },
+  {
+    "id": "my-currency",
+    "title": "My Currency",
+    "summary": "أسعار الصرف عند مكاتب التصريف القريبة، مع العمولة وموقع المكتب على الخريطة.",
+    "tech": ["Flutter"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/642bd343a4f66/1678260132755.jpeg", "alt": "شاشات تطبيق My Currency" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/1332133-تطبيق-my-currency-تطبيق-مختص-باسعار-صرف-العملات-عن-طريق-مكاتب-تصريف" },
+    "order": 8
+  },
+  {
+    "id": "messenger",
+    "title": "تطبيق مراسلة ومشاركة ملفات",
+    "summary": "محادثات فردية وجماعية، ومشاركة ملفات بصلاحيات لمن يقدر يشارك ويعدّل.",
+    "tech": ["Flutter"],
+    "cover": { "src": "https://ms.hsoubcdn.com/uploads/thumbnails/800191/642bcebb59ce4/1671556689440.jpeg", "alt": "شاشات تطبيق المراسلة" },
+    "link": { "label": "التفاصيل على مستقل", "href": "https://mostaql.com/portfolio/1332108-تطبيق-مراسلة-ومشاركة-ملفات" },
+    "order": 9
   }
 ]
