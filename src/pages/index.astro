@@ -406,13 +406,15 @@ const links = [
     background: rgb(255 255 255 / 0.82); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); color: var(--ink);
     box-shadow: 0 30px 60px -24px rgb(80 40 10 / 0.35); font-family: var(--font);
     opacity: 0; translate: 0 -12px; transition: opacity 0.25s ease, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), overlay 0.35s allow-discrete, display 0.35s allow-discrete; }
-  .dc .menu:popover-open { display: grid; gap: 10px; opacity: 1; translate: 0 0; }
+  /* Safari can stretch the popover to the bottom of the screen; keep the grid packed at the top so the button stays a normal pill. */
+  .dc .menu:popover-open { display: grid; gap: 10px; align-content: start; opacity: 1; translate: 0 0; }
+  .dc .menu { bottom: auto; height: auto; max-height: calc(100dvh - 120px); overflow-y: auto; }
   @starting-style { .dc .menu:popover-open { opacity: 0; translate: 0 -12px; } }
   .dc .menu::backdrop { background: rgb(20 18 16 / 0.12); }
   .dc .menu nav { display: grid; }
   .dc .menu nav a { padding: 14px 12px; font-size: 1.15rem; font-weight: 500; border-radius: 16px; }
   .dc .menu nav a:active { background: rgb(255 255 255 / 0.8); }
-  .dc .menu .btn { justify-content: center; }
+  .dc .menu .btn { justify-content: center; align-self: start; height: auto; }
   @media (prefers-reduced-motion: reduce) { .dc .menu { transition: none; } }
 
   .dc .hero { min-height: 100svh; display: grid; justify-items: center; align-content: center; text-align: center; gap: 26px; padding-top: 140px !important; }
