@@ -22,7 +22,8 @@ const wa = await contactNumber();
 const spaced = (n: string) => `${n.slice(0, 4)} ${n.slice(4).replace(/(\d{3})(?=\d)/g, '$1 ')}`;
 const ahmad = team.find((m) => m.id === 'ahmad')?.data;
 const kind = { web: 'ويب', mobile: 'جوال', bot: 'بوت' } as const;
-const deck = projects.slice(1, 5);
+// The hero deck shows real screens only (some covers are stock photos or logos).
+const deck = ['daftar', 'daraa-attendance', 'ward-bot', 'soft-store', 'mapkey'].map((id) => projects.find((p) => p.id === id)).filter((p) => p !== undefined);
 const year = new Date().getFullYear();
 const links = [
   ['#services', 'الخدمات'],
