@@ -13,7 +13,7 @@ export const finePointer = '(hover: hover) and (pointer: fine)';
 export const mm = gsap.matchMedia();
 
 /** Smooth scroll, driven by GSAP's ticker so ScrollTrigger stays in sync. */
-export function smoothScroll() {
+export function smoothScroll(offset = -40) {
   mm.add(motionOK, () => {
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
     lenis.on('scroll', ScrollTrigger.update);
@@ -21,7 +21,7 @@ export function smoothScroll() {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
     document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
-      a.addEventListener('click', (e) => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href')!, { offset: -40 }); }));
+      a.addEventListener('click', (e) => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href')!, { offset }); }));
     return () => { gsap.ticker.remove(raf); lenis.destroy(); };
   });
 }
