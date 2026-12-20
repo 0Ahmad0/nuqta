@@ -10,7 +10,7 @@
     ],
     "features": [],
     "tech": ["Next.js", "React", "TypeScript", "Tailwind CSS"],
-    "cover": { "src": "https://ahmadalhariri.dev/images/a39169c65883-640.webp", "alt": "واجهة منصة ماب كي العقارية" },
+    "cover": { "src": "https://ahmadalhariri.dev/images/a39169c65883-960.webp", "alt": "واجهة منصة ماب كي العقارية" },
     "links": [{ "label": "الموقع", "href": "https://mapkey.sa/ar" }],
     "featured": true,
     "order": 1
@@ -56,7 +56,7 @@
     ],
     "features": [],
     "tech": ["Flutter", "Dart", "Offline", "RTL"],
-    "cover": { "src": "https://ahmadalhariri.dev/images/0938a598d412-640.webp", "alt": "شاشات تطبيق تبيان" },
+    "cover": { "src": "https://ahmadalhariri.dev/images/0938a598d412-960.webp", "alt": "شاشات تطبيق تبيان" },
     "links": [
       { "label": "الموقع", "href": "https://0ahmad0.github.io/tibyan/" },
       { "label": "Google Play", "href": "https://play.google.com/store/apps/details?id=com.app.tibyan" }
@@ -88,7 +88,7 @@
     ],
     "features": [],
     "tech": ["React", "TypeScript", "Vite", "Node.js"],
-    "cover": { "src": "https://ahmadalhariri.dev/images/0e0194f852c7-640.webp", "alt": "واجهة بوابة الحضور الإلكتروني" },
+    "cover": { "src": "https://ahmadalhariri.dev/images/0e0194f852c7-960.webp", "alt": "واجهة بوابة الحضور الإلكتروني" },
     "links": [{ "label": "البوابة", "href": "https://portal.attendance.daraa.gov.sy/" }],
     "featured": false,
     "order": 6
@@ -104,7 +104,7 @@
     ],
     "features": [],
     "tech": ["Flutter", "Dart", "REST API"],
-    "cover": { "src": "https://ahmadalhariri.dev/images/882dc001eee9-480.webp", "alt": "شاشات تطبيق فيفافون" },
+    "cover": { "src": "https://ahmadalhariri.dev/images/882dc001eee9-960.webp", "alt": "شاشات تطبيق فيفافون" },
     "links": [
       { "label": "الموقع", "href": "https://vivafone.net/" },
       { "label": "Google Play", "href": "https://play.google.com/store/apps/details?id=net.vivafone.vivafone_app&hl=en" },
@@ -124,7 +124,7 @@
     ],
     "features": ["تتبع الطلبات في الوقت الفعلي", "دعم العربية والإنجليزية", "لوحة تحكم لإدارة المخزون", "نظام متاجر متعددة"],
     "tech": ["Flutter", "Dart", "Laravel", "Firebase"],
-    "cover": { "src": "https://ahmadalhariri.dev/images/943b5e725269-480.webp", "alt": "شاشات تطبيق متجر ساندي" },
+    "cover": { "src": "https://ahmadalhariri.dev/images/943b5e725269-960.webp", "alt": "شاشات تطبيق متجر ساندي" },
     "links": [
       { "label": "Google Play", "href": "https://play.google.com/store/apps/details?id=com.sande.shop" },
       { "label": "App Store", "href": "https://apps.apple.com/us/app/sande-shop/id6740814147" }
@@ -140,7 +140,7 @@
     "body": ["تطبيق يجمع مطاعم متنوعة في مكان واحد: تصفح القوائم، خصّص طلبك، وتابعه لحظة بلحظة حتى يوصلك. منصة متعددة البائعين بمدفوعات آمنة وتقييمات وعروض."],
     "features": [],
     "tech": ["Flutter", "Dart", "Firebase"],
-    "cover": { "src": "https://ahmadalhariri.dev/images/53d6c6962c85-640.webp", "alt": "شاشات تطبيق تيجري" },
+    "cover": { "src": "https://ahmadalhariri.dev/images/53d6c6962c85-960.webp", "alt": "شاشات تطبيق تيجري" },
     "links": [
       { "label": "Google Play", "href": "https://play.google.com/store/apps/details?id=com.tigree.app.v2" },
       { "label": "App Store", "href": "https://apps.apple.com/us/app/tigre/id6479939935" }

@@ -12,7 +12,6 @@ const team = defineCollection({
     name: z.string().min(1),
     initials: z.string().min(1).max(2),
     role: z.string().min(1),
-    country: z.string().optional(),
     whatsapp: e164,
     pickerNote: z.string().min(1),
     order: z.number().int(),

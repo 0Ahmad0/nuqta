@@ -1,10 +1,14 @@
 ---
-// Page shell: head, the reduced-motion flag for split headings, and shared global rules.
+// Page shell: head (with link-preview tags), the one-time launch screen, and shared global rules.
 import 'lenis/dist/lenis.css';
 import { url } from '../lib/url';
 
-interface Props { title: string }
-const { title } = Astro.props;
+interface Props { title: string; description?: string }
+const { title, description = 'نخطط معك، نراجع، ونبني مشروعك الجامعي موثّقًا وبموعد مكتوب.' } = Astro.props;
+// Link previews (WhatsApp, Telegram, LinkedIn, X) need absolute addresses.
+const site = Astro.site ?? new URL('https://nuqta.example');
+const pageUrl = new URL(Astro.url.pathname, site).href;
+const image = new URL(url('/og.png'), site).href;
 ---
 <!doctype html>
 <html lang="ar-SA" dir="rtl">
@@ -12,14 +16,39 @@ const { title } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f3ee" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="نُقطة" />
+    <meta property="og:locale" content="ar_SA" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="نُقطة: مشروعك، بالنقطة." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
     <title>{title}</title>
     <script is:inline>
       // Hide split headings only when motion will run; a CSS timer un-hides them if JS never does.
-      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('m');
+      // The launch screen shows once per visit (tab session), and never with reduced motion.
+      (function (d) {
+        if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+        d.classList.add('m');
+        try { if (!sessionStorage.getItem('nq-sp')) { d.classList.add('sp'); sessionStorage.setItem('nq-sp', '1'); } } catch (e) {}
+      })(document.documentElement);
     </script>
   </head>
   <body>
+    <div class="splash" aria-hidden="true"><span>نقطة<i></i></span></div>
     <slot />
     
     <style is:global>
@@ -29,6 +58,18 @@ const { title } = Astro.props;
       @keyframes lab-show { to { visibility: visible; } }
       /* Line masks clip Arabic dots and descenders: give them room, then pull the layout back. */
       [data-split] > div { padding-block: 0.06em 0.22em; margin-block: -0.06em -0.22em; }
+
+      /* Launch screen: the logo's dot drops in, then the screen lifts away. Pure CSS, about 1.2s, first visit only. */
+      .splash { display: none; }
+      .sp .splash { display: grid; place-items: center; position: fixed; inset: 0; z-index: 1000; pointer-events: none;
+        background: radial-gradient(60vmax 60vmax at 80% 10%, #ffc48a 0%, transparent 60%), radial-gradient(50vmax 50vmax at 10% 90%, #ff9eb1 0%, transparent 60%), #f6f3ee;
+        animation: sp-out 0.55s cubic-bezier(0.7, 0, 0.2, 1) 0.75s forwards; }
+      .splash span { font: 700 clamp(48px, 10vw, 96px) / 1 'Readex Pro Variable', system-ui, sans-serif; color: #141210; animation: sp-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      .splash i { display: inline-block; width: 0.17em; height: 0.17em; margin-inline-start: 0.06em; border-radius: 50%; background: #ff5a1f; vertical-align: 0.02em;
+        animation: sp-dot 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) 0.2s both; }
+      @keyframes sp-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+      @keyframes sp-dot { from { opacity: 0; transform: translateY(-1.2em) scale(0.4); } }
+      @keyframes sp-out { to { transform: translateY(-100%); border-radius: 0 0 50% 50% / 0 0 18vh 18vh; visibility: hidden; } }
     </style>
   </body>
 </html>
