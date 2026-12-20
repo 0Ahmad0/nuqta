@@ -1,4 +1,4 @@
-// Shared motion kit for the /lab drafts. Every effect is registered inside
+// Shared motion kit for the site. Every effect is registered inside
 // gsap.matchMedia so reduced motion gets the finished state, never a half-hidden page.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,7 +15,7 @@ export const mm = gsap.matchMedia();
 /** Smooth scroll, driven by GSAP's ticker so ScrollTrigger stays in sync. */
 export function smoothScroll(offset = -40) {
   mm.add(motionOK, () => {
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+    const lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1 });
     lenis.on('scroll', ScrollTrigger.update);
     const raf = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(raf);
@@ -46,33 +46,6 @@ export function revealWords(selector: string, opts: { scroll?: boolean; delay?: 
   });
 }
 
-/** Words light up from dim to full as the paragraph scrolls through. */
-export function scrubWords(selector: string) {
-  mm.add(motionOK, () => {
-    document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
-      const { words } = SplitText.create(el, { type: 'words' });
-      gsap.fromTo(words, { opacity: 0.14 }, {
-        opacity: 1, stagger: 0.1, ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true },
-      });
-    });
-  });
-}
-
-/** Infinite marquee whose speed and skew follow scroll velocity. */
-export function marquee(track: HTMLElement, seconds = 30, reverse = false) {
-  mm.add(motionOK, () => {
-    const dir = reverse ? -1 : 1;
-    const loop = gsap.to(track, { xPercent: 50 * dir, duration: seconds, ease: 'none', repeat: -1 });
-    const skew = gsap.quickTo(track, 'skewX', { duration: 0.4 });
-    let v = 0;
-    const st = ScrollTrigger.create({ onUpdate: (s) => { v = gsap.utils.clamp(-3000, 3000, s.getVelocity()); } });
-    const tick = () => { v *= 0.9; loop.timeScale(1 + Math.abs(v) / 400); skew(v / -400); };
-    gsap.ticker.add(tick);
-    return () => { gsap.ticker.remove(tick); st.kill(); loop.kill(); };
-  });
-}
-
 /** Fade-and-rise for blocks as they enter. */
 export function rise(selector: string, stagger = 0.08) {
   mm.add(motionOK, () => {
@@ -97,30 +70,6 @@ export function magnetic(selector: string, strength = 0.35) {
       });
       el.addEventListener('pointerleave', () => { x(0); y(0); });
     });
-  });
-}
-
-/** A follower cursor that grows and shows a word over [data-cursor] elements. */
-export function cursor(el: HTMLElement) {
-  mm.add(`${motionOK} and ${finePointer}`, () => {
-    document.documentElement.classList.add('lab-cursor');
-    const label = el.querySelector<HTMLElement>('[data-label]');
-    const x = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3' });
-    const y = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3' });
-    const move = (e: PointerEvent) => {
-      x(e.clientX); y(e.clientY);
-      const t = (e.target as Element).closest<HTMLElement>('[data-cursor]');
-      const hot = (e.target as Element).closest('a, button');
-      el.classList.toggle('is-label', Boolean(t));
-      el.classList.toggle('is-hot', !t && Boolean(hot));
-      if (label) label.textContent = t?.dataset.cursor ?? '';
-    };
-    const down = () => gsap.to(el, { scale: 0.8, duration: 0.15 });
-    const up = () => gsap.to(el, { scale: 1, duration: 0.4, ease: 'elastic.out(1, 0.5)' });
-    addEventListener('pointermove', move);
-    addEventListener('pointerdown', down);
-    addEventListener('pointerup', up);
-    return () => { removeEventListener('pointermove', move); removeEventListener('pointerdown', down); removeEventListener('pointerup', up); document.documentElement.classList.remove('lab-cursor'); };
   });
 }
 

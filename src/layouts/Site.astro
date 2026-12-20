@@ -1,0 +1,34 @@
+---
+// Page shell: head, the reduced-motion flag for split headings, and shared global rules.
+import 'lenis/dist/lenis.css';
+import { url } from '../lib/url';
+
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="ar-SA" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <title>{title}</title>
+    <script is:inline>
+      // Hide split headings only when motion will run; a CSS timer un-hides them if JS never does.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('m');
+    </script>
+  </head>
+  <body>
+    <slot />
+    
+    <style is:global>
+      html, body { overflow-x: clip; }
+      body { margin: 0; background: #f6f3ee; }
+      .m [data-split] { visibility: hidden; animation: lab-show 0s 2.5s forwards; }
+      @keyframes lab-show { to { visibility: visible; } }
+      /* Line masks clip Arabic dots and descenders: give them room, then pull the layout back. */
+      [data-split] > div { padding-block: 0.06em 0.22em; margin-block: -0.06em -0.22em; }
+    </style>
+  </body>
+</html>

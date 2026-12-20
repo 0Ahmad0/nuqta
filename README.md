@@ -6,7 +6,6 @@ Static Astro site: tech project coaching and documented joint builds for univers
 npm ci
 npm run dev       # http://127.0.0.1:4321
 npm run build     # static output in dist/
-npm run fonts     # re-subset the fonts (only after changing faces)
 ```
 
 Use Node 22+. The page carries `noindex` until launch is decided.
@@ -15,13 +14,13 @@ Use Node 22+. The page carries `noindex` until launch is decided.
 
 | What | Where |
 | --- | --- |
-| Projects, services, reviews, team, FAQ | `src/data/*.json`, validated by `src/content.config.ts` |
-| Student work on `/lab/c` | `src/data/student-works.json`. Entries with `"placeholder": true` show only in `npm run dev`, never in a build |
+| Projects, services, reviews, team | `src/data/*.json`, validated by `src/content.config.ts` |
+| Student work | `src/data/student-works.json`. Entries with `"placeholder": true` show only in `npm run dev`, never in a build |
 | Reviewer flags | `public/flags/*.svg` (flag-icons, MIT), picked by country name in `src/lib/flags.ts` |
-| WhatsApp numbers and the order in the picker | `src/data/team.json` (`whatsapp`, `order`) |
+| Contact number (the +963 one is used everywhere) | `src/data/team.json`, `src/lib/contact.ts` |
 | Message templates | `src/lib/whatsapp.ts` |
-| Design tokens and rules | `src/styles/tokens.css`, `site.css`, `DESIGN.md` |
-| Cursor, theme toggle | `src/scripts/` |
+| Pages | `src/pages/index.astro` (home), `src/pages/work/[slug].astro` (projects) |
+| Design and motion rules | `DESIGN.md`, `src/scripts/motion.ts` |
 | Postgres schema | `db/schema.sql` |
 
 **Edit content:** edit the JSON and rebuild. A missing field or a wrong type fails the build with the field name. Quotes in `testimonials.json` are verbatim: never edit a client's words.
@@ -55,6 +54,5 @@ The site stays static: the database is read at build time. Rebuild (for example 
 - [ ] Domain, hosting (Vercel or Cloudflare Pages), and the real `site` URL in `astro.config.mjs`.
 - [ ] Remove `noindex` from `src/layouts/Base.astro`.
 - [ ] Have Rahaf and Nada review their entries in `team.json`.
-- [ ] Confirm the deadline wording in the FAQ and the ruler with the team: it is a promise.
 - [ ] Get publication consent for each review (`consent_at` in the schema).
 - [ ] Run Lighthouse and field Web Vitals on the hosted site.
