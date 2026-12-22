@@ -1,0 +1,104 @@
+---
+// Floating support: a WhatsApp button and a small help panel with ready-made questions.
+// No AI and no API key: every answer is written from what the site already says, and ends with a WhatsApp button.
+import type { CollectionEntry } from 'astro:content';
+import { waLink, greeting } from '../lib/whatsapp';
+
+interface Props { wa: string; services: CollectionEntry<'services'>[]; team: CollectionEntry<'team'>[] }
+const { wa, services, team } = Astro.props;
+
+const faqs = [
+  { q: 'وش الخدمات اللي تقدمونها؟', a: `<p>عندنا ${services.length} خدمات:</p><ul>${services.map((s) => `<li>${s.data.title}</li>`).join('')}</ul><p>تفاصيل كل وحدة في <a href="#services">قسم الخدمات</a>.</p>` },
+  { q: 'تسوون المشروع بدالي؟', a: '<p>نبني المشروع معك، مو بدالك. كل قرار مكتوب ومشروح، ونختم بجلسة تسليم تشرح فيها كل جزء بنفسك.</p>' },
+  { q: 'كم السعر؟', a: '<p>السعر يختلف حسب مشروعك والخدمة اللي تحتاجها، فما عندنا سعر ثابت هنا. ارسل لنا تفاصيل مشروعك على واتساب ونرد عليك.</p>' },
+  { q: 'كم ياخذ المشروع وقت؟', a: '<p>نقسّم المشروع معك لمراحل بتواريخ مكتوبة من البداية، والمدة تختلف من مشروع لمشروع. احكِ لنا عن مشروعك ونحدد المواعيد سوا.</p>' },
+  { q: 'مين الفريق؟', a: `<ul>${team.map((m) => `<li><b>${m.data.name}</b>: ${m.data.role}</li>`).join('')}</ul>` },
+  { q: 'وين أشوف أعمالكم؟', a: '<p>+٢٠ مشروع منجز و+١٥ عميل خلال ٤ سنوات. شوفها في <a href="#work">الأعمال</a> و<a href="#students">أعمال الطلاب</a>.</p>' },
+];
+---
+<div class="sup" data-sup>
+  <button class="sup__fab sup__fab--help" type="button" popovertarget="sup-panel" aria-label="أسئلة شائعة">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M9.6 8.2a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .8-1 1.4M12 14h.01"/></svg>
+  </button>
+  <a class="sup__fab sup__fab--wa" href={waLink(wa, greeting())} target="_blank" rel="noopener" aria-label="كلّمنا على واتساب">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5zm0 17.3c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.8.8.8-2.7-.2-.3A7.8 7.8 0 1 1 12 19.8zm4.3-5.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.4 6.4 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.4z"/></svg>
+  </a>
+</div>
+
+<div id="sup-panel" class="sup__panel" popover role="dialog" aria-labelledby="sup-title">
+  <header class="sup__head">
+    <div><strong id="sup-title">عندك سؤال؟</strong><small>اختر سؤال، أو كلّمنا على واتساب مباشرة.</small></div>
+    <button type="button" popovertarget="sup-panel" popovertargetaction="hide" aria-label="إغلاق">✕</button>
+  </header>
+  <div class="sup__log" aria-live="polite" data-log>
+    <div class="sup__msg">أهلًا 👋 هذي أكثر الأسئلة اللي توصلنا:</div>
+  </div>
+  <div class="sup__qs">
+    {faqs.map((f, i) => <button type="button" data-q={i}>{f.q}</button>)}
+  </div>
+  {faqs.map((f, i) => (
+    <template data-a={i}>
+      <div class="sup__msg sup__msg--me">{f.q}</div>
+      <div class="sup__msg">
+        <Fragment set:html={f.a} />
+        <a class="sup__go" href={waLink(wa, greeting(f.q))} target="_blank" rel="noopener">كمّل على واتساب</a>
+      </div>
+    </template>
+  ))}
+</div>
+
+<script>
+  // The buttons show after the first scroll.
+  const sup = document.querySelector<HTMLElement>('[data-sup]');
+  const show = () => { if (scrollY > 120) { sup?.classList.add('is-on'); removeEventListener('scroll', show); } };
+  addEventListener('scroll', show, { passive: true });
+  show();
+
+  const panel = document.getElementById('sup-panel');
+  const log = panel?.querySelector<HTMLElement>('[data-log]');
+  panel?.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const t = panel.querySelector<HTMLTemplateElement>(`template[data-a="${b.dataset.q}"]`);
+      if (!t || !log) return;
+      log.append(t.content.cloneNode(true));
+      log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' });
+    }),
+  );
+  // In-page links inside an answer close the panel so the section is visible.
+  panel?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a[href^="#"]')) panel.hidePopover?.();
+  });
+</script>
+
+<style is:global>
+  .sup { position: fixed; z-index: 60; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom));
+    display: grid; gap: 10px; opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity 0.35s, translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sup.is-on { opacity: 1; translate: 0 0; pointer-events: auto; }
+  .sup__fab { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; border: 0; cursor: pointer; color: #fff;
+    box-shadow: 0 14px 30px -12px rgb(20 18 16 / 0.45); transition: transform 0.2s; }
+  .sup__fab:hover { transform: translateY(-2px); } .sup__fab:active { transform: scale(0.96); }
+  .sup__fab svg { width: 26px; height: 26px; }
+  .sup__fab--wa { background: #25d366; } .sup__fab--wa svg { fill: currentColor; }
+  .sup__fab--help { background: #141210; } .sup__fab--help svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .sup__panel { position: fixed; inset: auto calc(12px + env(safe-area-inset-right)) calc(150px + env(safe-area-inset-bottom)) auto; margin: 0; padding: 0;
+    width: min(360px, calc(100vw - 24px)); max-height: min(560px, calc(100dvh - 250px)); border-radius: 24px; border: 1px solid rgb(255 255 255 / 0.85);
+    background: #fff; color: #141210; box-shadow: 0 30px 60px -24px rgb(80 40 10 / 0.4); font: 300 15px/1.7 'Readex Pro Variable', system-ui, sans-serif;
+    direction: rtl; opacity: 0; translate: 0 12px; transition: opacity 0.25s, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), overlay 0.35s allow-discrete, display 0.35s allow-discrete; }
+  .sup__panel:popover-open { display: flex; flex-direction: column; opacity: 1; translate: 0 0; }
+  @starting-style { .sup__panel:popover-open { opacity: 0; translate: 0 12px; } }
+  .sup__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid rgb(20 18 16 / 0.08); }
+  .sup__head strong { display: block; font-weight: 600; font-size: 16px; } .sup__head small { color: #6c665e; font-size: 13px; }
+  .sup__head button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgb(20 18 16 / 0.06); cursor: pointer; font-size: 14px; color: inherit; }
+  .sup__log { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 10px; padding: 16px 18px; }
+  .sup__msg { justify-self: start; max-width: 88%; padding: 10px 14px; border-radius: 18px 18px 18px 6px; background: #f6f3ee; }
+  .sup__msg p, .sup__msg ul { margin: 0 0 6px; } .sup__msg ul { padding-inline-start: 18px; }
+  .sup__msg a:not(.sup__go) { color: #ff5a1f; }
+  .sup__msg--me { justify-self: end; border-radius: 18px 18px 6px 18px; background: #141210; color: #fff; }
+  .sup__go { display: inline-flex; margin-top: 4px; padding: 8px 16px; border-radius: 999px; background: #25d366; color: #fff; font-weight: 500; text-decoration: none; }
+  .sup__qs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid rgb(20 18 16 / 0.08); }
+  .sup__qs button { padding: 7px 14px; border-radius: 999px; border: 1px solid rgb(255 90 31 / 0.35); background: #fff; color: #141210; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .sup__qs button:hover { border-color: #ff5a1f; color: #ff5a1f; }
+  .sup :focus-visible, .sup__panel :focus-visible { outline: 2px solid #ff5a1f; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .sup, .sup__panel { transition: none; } }
+</style>

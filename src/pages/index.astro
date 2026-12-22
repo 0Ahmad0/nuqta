@@ -7,6 +7,7 @@ import { waLink, greeting } from '../lib/whatsapp';
 import { url } from '../lib/url';
 import { flagCode } from '../lib/flags';
 import { contactNumber } from '../lib/contact';
+import Support from '../components/Support.astro';
 
 const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
 const services = (await getCollection('services')).sort(byOrder);
@@ -229,6 +230,7 @@ const links = [
       </div>
       <p class="foot__word" aria-hidden="true">نقطة<i></i></p>
     </footer>
+    <Support wa={wa} services={services} team={team} />
   </div>
 </Site>
 
