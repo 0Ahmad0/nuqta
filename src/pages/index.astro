@@ -166,10 +166,17 @@ const links = [
             <span class="ava" data-spin aria-hidden="true"><span>{m.data.initials}</span></span>
             <h3>{m.data.name}</h3>
             <p class="mate__r">{m.data.role}</p>
-            {m.data.degree && <p class="mate__d">{m.data.degree}</p>}
             <p class="mate__n">{m.data.pickerNote}</p>
-            {m.data.skills.length > 0 && <><h4 class="mate__h">المهارات</h4><ul class="mate__l">{m.data.skills.map((x) => <li>{x}</li>)}</ul></>}
-            {m.data.certs.length > 0 && <><h4 class="mate__h">الشهادات</h4><ul class="mate__l">{m.data.certs.map((x) => <li>{x}</li>)}</ul></>}
+            {(m.data.degree || m.data.skills.length > 0 || m.data.certs.length > 0) && (
+              <details class="mate__more">
+                <summary>الدراسة والمهارات والشهادات</summary>
+                <div class="mate__in">
+                  {m.data.degree && <p class="mate__d">{m.data.degree}</p>}
+                  {m.data.skills.length > 0 && <><h4 class="mate__h">المهارات</h4><ul class="mate__l">{m.data.skills.map((x) => <li>{x}</li>)}</ul></>}
+                  {m.data.certs.length > 0 && <><h4 class="mate__h">الشهادات</h4><ul class="mate__l">{m.data.certs.map((x) => <li>{x}</li>)}</ul></>}
+                </div>
+              </details>
+            )}
             <div class="mate__a">
               {m.data.whatsapp === wa && <a class="btn" href={waLink(wa, greeting())}><span>واتساب</span></a>}
               {m.data.links.map((l) => <a class="btn btn--glass" href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}
@@ -576,7 +583,7 @@ const links = [
   @keyframes dc-spin { to { --angle: 360deg; } }
   .dc .close h2 { margin: 0; font-size: clamp(2.4rem, 7vw, 6rem); }
   .dc .close p { margin: 0 0 10px; color: var(--mute); }
-  .dc .crew__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; }
+  .dc .crew__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; align-items: start; }
   .dc .mate { display: grid; justify-items: start; align-content: start; gap: 6px; padding: clamp(24px, 3vw, 34px) clamp(22px, 3vw, 30px); border-radius: 28px; }
   .dc .ava { width: 88px; aspect-ratio: 1; padding: 3px; border-radius: 50%; margin-bottom: 14px; background: conic-gradient(from var(--angle), #ff3d00, #ffc48a, #ff9eb1, #ff3d00); animation: dc-spin 6s linear infinite; }
   .dc .ava span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--bg); color: var(--acc); font-size: 2.1rem; font-weight: 700; }
@@ -584,6 +591,15 @@ const links = [
   .dc .mate p { margin: 0; }
   .dc .mate__r { font-weight: 500; }
   .dc .mate__n { color: var(--mute); font-size: 15px; }
+  /* Details stay folded so every card is the same short card; the details open smoothly where the browser can animate height. */
+  .dc .mate__more { width: 100%; margin-top: 10px; border-top: 1px solid rgb(20 18 16 / 0.08); interpolate-size: allow-keywords; }
+  .dc .mate__more summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0 2px; cursor: pointer; font-size: 14.5px; font-weight: 500; color: var(--ink); }
+  .dc .mate__more summary::-webkit-details-marker { display: none; }
+  .dc .mate__more summary::after { content: ''; width: 9px; height: 9px; border: solid var(--acc); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -3px; transition: rotate 0.3s, translate 0.3s; }
+  .dc .mate__more[open] summary::after { rotate: 225deg; translate: 0 2px; }
+  .dc .mate__more::details-content { block-size: 0; overflow: hidden; transition: block-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 0.35s allow-discrete; }
+  .dc .mate__more[open]::details-content { block-size: auto; }
+  .dc .mate__in { padding-top: 8px; display: grid; gap: 4px; }
   .dc .mate__d { font-size: 14.5px; color: var(--mute); }
   .dc .mate__h { margin: 12px 0 2px; font-size: 13px; font-weight: 500; color: var(--acc); }
   .dc .mate__l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.6; }
