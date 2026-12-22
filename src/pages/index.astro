@@ -166,7 +166,10 @@ const links = [
             <span class="ava" data-spin aria-hidden="true"><span>{m.data.initials}</span></span>
             <h3>{m.data.name}</h3>
             <p class="mate__r">{m.data.role}</p>
+            {m.data.degree && <p class="mate__d">{m.data.degree}</p>}
             <p class="mate__n">{m.data.pickerNote}</p>
+            {m.data.skills.length > 0 && <><h4 class="mate__h">المهارات</h4><ul class="mate__l">{m.data.skills.map((x) => <li>{x}</li>)}</ul></>}
+            {m.data.certs.length > 0 && <><h4 class="mate__h">الشهادات</h4><ul class="mate__l">{m.data.certs.map((x) => <li>{x}</li>)}</ul></>}
             <div class="mate__a">
               {m.data.whatsapp === wa && <a class="btn" href={waLink(wa, greeting())}><span>واتساب</span></a>}
               {m.data.links.map((l) => <a class="btn btn--glass" href={l.href} target="_blank" rel="noopener"><bdi>{l.label}</bdi></a>)}
@@ -581,6 +584,11 @@ const links = [
   .dc .mate p { margin: 0; }
   .dc .mate__r { font-weight: 500; }
   .dc .mate__n { color: var(--mute); font-size: 15px; }
+  .dc .mate__d { font-size: 14.5px; color: var(--mute); }
+  .dc .mate__h { margin: 12px 0 2px; font-size: 13px; font-weight: 500; color: var(--acc); }
+  .dc .mate__l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.6; }
+  .dc .mate__l li { position: relative; padding-inline-start: 16px; }
+  .dc .mate__l li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.7em; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); }
   .dc .mate__a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .dc .mate__a .btn { min-height: 44px; padding: 10px 20px; font-size: 15px; }
   .dc .is-off, .dc .is-off::before { animation-play-state: paused !important; }
