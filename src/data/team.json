@@ -61,5 +61,14 @@
         "href": "https://ahmadalhariri.dev"
       }
     ]
+  },
+  {
+    "id": "nada-mozaini",
+    "name": "ندى منصور المزيني",
+    "initials": "ن",
+    "role": "تصميم جرافيك",
+    "pickerNote": "مصممتنا، تهتم بشكل مشروعك وهويته البصرية",
+    "order": 4,
+    "links": []
   }
 ]
