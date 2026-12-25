@@ -15,7 +15,7 @@ const team = defineCollection({
     degree: z.string().optional(),
     skills: z.array(z.string().min(1)).default([]),
     certs: z.array(z.string().min(1)).default([]),
-    whatsapp: e164,
+    whatsapp: e164.optional(),
     pickerNote: z.string().min(1),
     order: z.number().int(),
     links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),

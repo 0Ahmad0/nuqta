@@ -160,7 +160,7 @@ const links = [
       </section>
 
       <section class="crew" id="team">
-        <h2 data-split>ثلاثة، وكل واحد يعرف دوره.</h2>
+        <h2 data-split>أربعة، وكل واحد يعرف دوره.</h2>
         <div class="crew__grid">
           {team.map((m) => (
           <article class="glass mate">
@@ -212,9 +212,9 @@ const links = [
           </nav>
           <div class="foot__col">
             <h3>واتساب</h3>
-            {team.map((m) => (
-              <a class="foot__wa" href={waLink(m.data.whatsapp, greeting())}><span>{m.data.name.split(' ')[0]}</span><bdi>{spaced(m.data.whatsapp)}</bdi></a>
-            ))}
+            {team.flatMap((m) => m.data.whatsapp ? [
+              <a class="foot__wa" href={waLink(m.data.whatsapp, greeting())}><span>{m.data.name.split(' ')[0]}</span><bdi>{spaced(m.data.whatsapp)}</bdi></a>,
+            ] : [])}
           </div>
           {ahmad && ahmad.links.length > 0 && (
             <div class="foot__col">
@@ -585,7 +585,10 @@ const links = [
   @keyframes dc-spin { to { --angle: 360deg; } }
   .dc .close h2 { margin: 0; font-size: clamp(2.4rem, 7vw, 6rem); }
   .dc .close p { margin: 0 0 10px; color: var(--mute); }
-  .dc .crew__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; align-items: start; }
+  /* 1, 2 or 4 columns, so four cards never leave one alone on a row. */
+  .dc .crew__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (min-width: 640px) { .dc .crew__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .dc .crew__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .dc .mate { display: grid; justify-items: start; align-content: start; gap: 6px; padding: clamp(24px, 3vw, 34px) clamp(22px, 3vw, 30px); border-radius: 28px; }
   .dc .ava { width: 88px; aspect-ratio: 1; padding: 3px; border-radius: 50%; margin-bottom: 14px; background: conic-gradient(from var(--angle), #ff3d00, #ffc48a, #ff9eb1, #ff3d00); animation: dc-spin 6s linear infinite; }
   .dc .ava span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--bg); color: var(--acc); font-size: 2.1rem; font-weight: 700; }
